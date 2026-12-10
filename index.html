@@ -865,6 +865,9 @@ Total waitForTimeout:   <span class="k">240</span>
       return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
     }
     function play(id, mine) {
+      const gp = document.getElementById("garagePlayer"), gm = document.getElementById("garageMusic");
+      if (gp) { gp.innerHTML = ""; gp.hidden = true; }
+      if (gm) gm.setAttribute("aria-pressed", "false");
       frame.innerHTML = "";
       const f = document.createElement("iframe");
       f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0";
@@ -1203,6 +1206,7 @@ Total waitForTimeout:   <span class="k">240</span>
   function open() {
     if (!built && !build()) return;
     lastFocus = document.activeElement;
+    stopMainMusic(); // only one song at a time
     dlg.classList.add("open"); document.body.style.overflow = "hidden";
     resize(); running = true; cancelAnimationFrame(raf); frame(); closeBtn.focus();
   }
@@ -1213,9 +1217,14 @@ Total waitForTimeout:   <span class="k">240</span>
   const musicBtn = document.getElementById("garageMusic"), player = document.getElementById("garagePlayer");
   const TOKYO_DRIFT = "pS5d77DQHOI"; // Teriyaki Boyz - Tokyo Drift (official upload on YouTube)
   function stopMusic() { player.innerHTML = ""; player.hidden = true; musicBtn.setAttribute("aria-pressed", "false"); }
-  function playMusic() {
+  function stopMainMusic() {
     const mp = document.getElementById("musicPanel"), mc = document.getElementById("musicClose");
     if (mp && mc && !mp.hidden) mc.click();
+    const mf = document.getElementById("musicFrame");
+    if (mf) mf.querySelectorAll("iframe").forEach((x) => x.remove());
+  }
+  function playMusic() {
+    stopMainMusic();
     const f = document.createElement("iframe");
     f.src = "https://www.youtube-nocookie.com/embed/" + TOKYO_DRIFT + "?autoplay=1&rel=0";
     f.title = "Tokyo Drift"; f.allow = "autoplay; encrypted-media";
