@@ -237,13 +237,17 @@ footer .wrap { padding-block: 22px; display: flex; justify-content: space-betwee
 .g-top { position: absolute; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: flex-start; padding: 22px 24px; gap: 16px; pointer-events: none; }
 .g-top > * { pointer-events: auto; }
 .g-title { font-family: var(--display); font-size: clamp(22px, 3.4vw, 40px); letter-spacing: -.03em; line-height: 1; margin: 0; }
-.g-sub { font-family: var(--mono); font-size: 12px; color: #9a9a9a; margin-top: 8px; }
+.g-sub { font-family: var(--mono); font-size: 12px; color: #d0d0d0; margin-top: 8px; text-shadow: 0 1px 4px #000; }
+.g-title { text-shadow: 0 2px 10px rgba(0,0,0,.6); }
 .g-close { background: #fff; color: #050505; border: 0; border-radius: 999px; padding: 8px 16px; font: 600 14px var(--body); cursor: pointer; }
 .g-bar { position: absolute; left: 50%; bottom: 28px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: rgba(20,20,20,.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 8px 10px; }
 .g-sw { width: 26px; height: 26px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
 .g-sw[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px #050505 inset; }
 .g-rev { background: none; color: #fff; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 6px 14px; font: 600 13px var(--mono); cursor: pointer; letter-spacing: .06em; }
 .g-rev:active, .g-rev.on { background: #fff; color: #050505; }
+.g-steer { padding: 6px 12px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.g-bar { flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
+#garageRev { touch-action: none; user-select: none; -webkit-user-select: none; }
 @media (max-width: 560px) { #garageBtn .lbl { display: none; } #garageBtn { padding: 7px 10px; } }
 .g-player { position: absolute; left: 24px; bottom: 28px; width: 240px; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); background: #000; }
 .g-player[hidden] { display: none; }
@@ -714,8 +718,8 @@ Total waitForTimeout:   <span class="k">240</span>
 <div id="garage" role="dialog" aria-modal="true" aria-label="3D car garage">
   <canvas id="garageCv"></canvas>
   <div class="g-player" id="garagePlayer" hidden></div>
-  <div class="g-top"><div><p class="g-title">the garage</p><div class="g-sub">I love cars, so I built one in Three.js · drag to spin · hold rev · hit ♪ for the soundtrack</div></div><button class="g-close" id="garageClose">close ✕</button></div>
-  <div class="g-bar"><button class="g-sw" data-c="chrome" aria-label="Chrome paint" aria-pressed="true" style="background:linear-gradient(135deg,#fff,#777 55%,#222)"></button><button class="g-sw" data-c="blue" aria-label="Deep blue paint" aria-pressed="false" style="background:#123a8c"></button><button class="g-sw" data-c="red" aria-label="Red paint" aria-pressed="false" style="background:#b3121b"></button><button class="g-sw" data-c="black" aria-label="Black paint" aria-pressed="false" style="background:#111;border-color:#444"></button><button class="g-rev" id="garageRev">REV</button><button class="g-rev" id="garageMusic" aria-pressed="false">♪ TOKYO DRIFT</button><span class="g-speed" id="garageSpeed">0 km/h</span></div>
+  <div class="g-top"><div><p class="g-title">the garage</p><div class="g-sub">I love cars, so I built one in Three.js · now it drives through the city · hold REV or ↑ · steer ◀ ▶ or ← → · hit ♪ for the soundtrack</div></div><button class="g-close" id="garageClose">close ✕</button></div>
+  <div class="g-bar"><button class="g-sw" data-c="chrome" aria-label="Chrome paint" aria-pressed="true" style="background:linear-gradient(135deg,#fff,#777 55%,#222)"></button><button class="g-sw" data-c="blue" aria-label="Deep blue paint" aria-pressed="false" style="background:#123a8c"></button><button class="g-sw" data-c="red" aria-label="Red paint" aria-pressed="false" style="background:#b3121b"></button><button class="g-sw" data-c="black" aria-label="Black paint" aria-pressed="false" style="background:#111;border-color:#444"></button><button class="g-rev g-steer" id="garageLeft" aria-label="Steer left">◀</button><button class="g-rev" id="garageRev">REV</button><button class="g-rev g-steer" id="garageRight" aria-label="Steer right">▶</button><button class="g-rev" id="garageMusic" aria-pressed="false">♪ TOKYO DRIFT</button><span class="g-speed" id="garageSpeed">0 km/h</span></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1071,6 +1075,8 @@ Total waitForTimeout:   <span class="k">240</span>
   const revBtn = document.getElementById("garageRev"), speedEl = document.getElementById("garageSpeed");
   let built = false, running = false, raf = 0, renderer, scene, camera, car, wheels = [], paint, grid, lastFocus;
   let yaw = -0.6, pitch = 0.18, dragging = false, px = 0, py = 0, spinV = 0.0025, revving = false, speed = 0;
+  // city drive
+  let roadTex, movers = [], traffic = [], steerL = false, steerR = false, steer = 0, chase = 0, bump = 0, frontWheels = [];
 
   function build() {
     if (typeof THREE === "undefined") return false;
@@ -1079,7 +1085,7 @@ Total waitForTimeout:   <span class="k">240</span>
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     scene = new THREE.Scene();
-    camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+    camera = new THREE.PerspectiveCamera(32, 1, 0.1, 420);
 
     // studio environment for reflections: soft light strips on a dark room
     const ec = document.createElement("canvas"); ec.width = 1024; ec.height = 512;
@@ -1165,10 +1171,148 @@ Total waitForTimeout:   <span class="k">240</span>
     rg.addColorStop(0, "rgba(0,0,0,.85)"); rg.addColorStop(1, "rgba(0,0,0,0)"); sg.fillStyle = rg; sg.fillRect(0, 0, 256, 256);
     const shadow = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sc), transparent: true, depthWrite: false }));
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.002; car.add(shadow);
-    grid = new THREE.GridHelper(40, 40, 0x333333, 0x1c1c1c); grid.position.y = -0.001; scene.add(grid);
+    grid = new THREE.GridHelper(40, 40, 0x333333, 0x1c1c1c); grid.position.y = -0.001; grid.visible = false; scene.add(grid);
+    wheels.forEach(w => { if (w.parent.position.x > 0) frontWheels.push(w.parent); });
+    buildCity();
 
     car.position.y = 0.04;
     built = true; resize(); return true;
+  }
+
+
+  /* ---------- the city: NYC towers, SF sunset, Golden Gate on the horizon ---------- */
+  const SPAN = 240, BACK = -70, lanes = [-4.8, -1.6, 1.6, 4.8]; // objects live between BACK and BACK + SPAN along x, then wrap
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function canvasTex(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; }
+
+  function buildCity() {
+    // golden-hour sky
+    scene.background = canvasTex(4, 512, (g, w, h) => {
+      const gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0, "#0b1033"); gr.addColorStop(0.42, "#3b2a63"); gr.addColorStop(0.6, "#c2577a"); gr.addColorStop(0.7, "#f29a4a"); gr.addColorStop(1, "#2a1a26");
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    scene.fog = new THREE.Fog(0x4a2f4a, 45, 175);
+    scene.children.filter(o => o.isHemisphereLight).forEach(o => { o.color.setHex(0xffd2b0); o.groundColor.setHex(0x1a1426); o.intensity = 0.75; });
+    const sun = new THREE.DirectionalLight(0xffb070, 0.9); sun.position.set(30, 12, -10); scene.add(sun);
+
+    // ground
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), new THREE.MeshStandardMaterial({ color: 0x141218, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
+
+    // road: 4 lanes, double yellow in the middle, dashed whites, solid edges
+    roadTex = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#2b2b30"; g.fillRect(0, 0, w, h);
+      for (let i = 0; i < 2200; i++) { g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,.035)" : "rgba(0,0,0,.08)"; g.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
+      g.fillStyle = "#e9e9e9"; g.fillRect(0, 4, w, 5); g.fillRect(0, h - 9, w, 5);
+      g.fillStyle = "#f2c230"; g.fillRect(0, h / 2 - 7, w, 4); g.fillRect(0, h / 2 + 3, w, 4);
+      g.fillStyle = "#e9e9e9"; [0.25, 0.75].forEach(f => g.fillRect(0, h * f - 2, w * 0.5, 4));
+    });
+    roadTex.wrapS = THREE.RepeatWrapping; roadTex.repeat.set(SPAN / 8, 1); roadTex.anisotropy = 8;
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(SPAN, 12.8), new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.85 }));
+    road.rotation.x = -Math.PI / 2; road.position.set(BACK + SPAN / 2, 0, 0); scene.add(road);
+
+    // sidewalks + curbs
+    const walkM = new THREE.MeshStandardMaterial({ color: 0x5a5560, roughness: 0.95 });
+    [-1, 1].forEach(sd => { const w = new THREE.Mesh(new THREE.BoxGeometry(SPAN, 0.16, 3.4), walkM); w.position.set(BACK + SPAN / 2, 0.08, sd * 8.1); scene.add(w); });
+
+    // facade with random lit windows, shared and tiled per building through its UVs
+    const winTex = canvasTex(256, 256, (g, w, h) => {
+      g.fillStyle = "#1b1c24"; g.fillRect(0, 0, w, h);
+      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
+        const lit = Math.random(); g.fillStyle = lit < 0.42 ? (lit < 0.2 ? "#ffd38a" : "#fff1c8") : "#0c0e14";
+        g.fillRect(x * 32 + 6, y * 32 + 7, 20, 18);
+      }
+    });
+    winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
+    const tones = [0x8a8f9c, 0xb7a58e, 0x9b6b5a, 0x6e7c8c, 0xc9c2b4, 0x5d5f6b];
+    const towerMats = tones.map(c => new THREE.MeshStandardMaterial({ color: c, map: winTex, emissive: 0xffcf8a, emissiveMap: winTex, emissiveIntensity: 0.55, roughness: 0.7, metalness: 0.15 }));
+    // SF painted ladies: short pastel row houses
+    const pastel = [0xf2b5c4, 0xa8d8c8, 0xf5dfa0, 0xb9c7f0, 0xf0c3a0].map(c => new THREE.MeshStandardMaterial({ color: c, map: winTex, emissive: 0xffd9a0, emissiveMap: winTex, emissiveIntensity: 0.35, roughness: 0.8 }));
+    const beaconM = new THREE.MeshBasicMaterial({ color: 0xff3030 });
+    function building(sd, x) {
+      const ladies = Math.random() < 0.25;
+      const w = ladies ? rnd(5, 7) : rnd(7, 13), d = rnd(7, 12), h = ladies ? rnd(7, 11) : (Math.random() < 0.3 ? rnd(55, 95) : rnd(16, 48));
+      const geo = new THREE.BoxGeometry(w, h, d);
+      const uv = geo.attributes.uv; // tile the window grid: one 8x8 tile per ~16 units
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 16, uv.getY(i) * h / 16);
+      const m = new THREE.Mesh(geo, ladies ? pastel[(Math.random() * pastel.length) | 0] : towerMats[(Math.random() * towerMats.length) | 0]);
+      m.position.set(x, h / 2, sd * (10.2 + d / 2 + rnd(0, 2)));
+      if (!ladies && h > 50) { // antenna with a red beacon, very Empire State
+        const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, h * 0.18, 6), walkM); ant.position.y = h / 2 + h * 0.09; m.add(ant);
+        const b = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 8), beaconM); b.position.y = h / 2 + h * 0.18; m.add(b);
+      }
+      scene.add(m); movers.push(m); return w;
+    }
+    [-1, 1].forEach(sd => { let x = BACK; while (x < BACK + SPAN) { const w = building(sd, x); x += w + rnd(1, 4); } });
+
+    // street lights every 18 units, both sides
+    const poleM = new THREE.MeshStandardMaterial({ color: 0x2a2a2e, metalness: 0.6, roughness: 0.4 });
+    const bulbM = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+    for (let x = BACK; x < BACK + SPAN; x += 18) [-1, 1].forEach(sd => {
+      const l = new THREE.Group();
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 6, 8), poleM); pole.position.y = 3; l.add(pole);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 1.8), poleM); arm.position.set(0, 5.9, -sd * 0.9); l.add(arm);
+      const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.3), bulbM); bulb.position.set(0, 5.8, -sd * 1.7); l.add(bulb);
+      l.position.set(x + (sd > 0 ? 9 : 0), 0, sd * 6.9); scene.add(l); movers.push(l);
+    });
+
+    // traffic: yellow cabs and a few others
+    const cabColors = [0xf6c418, 0xf6c418, 0xf6c418, 0xdedede, 0x1d3f8a, 0x7a1018];
+    for (let i = 0; i < 6; i++) {
+      const g = new THREE.Group();
+      const bodyM = new THREE.MeshStandardMaterial({ color: cabColors[i], metalness: 0.3, roughness: 0.45 });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.8, 1.8), bodyM); body.position.y = 0.6; g.add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.6, 1.6), new THREE.MeshStandardMaterial({ color: 0x121418, roughness: 0.2, metalness: 0.4 })); cab.position.set(-0.2, 1.25, 0); g.add(cab);
+      if (cabColors[i] === 0xf6c418) { const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff })); sign.position.set(-0.2, 1.65, 0); g.add(sign); }
+      const tl = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, 1.5), new THREE.MeshBasicMaterial({ color: 0xff2030 })); tl.position.set(-2.12, 0.75, 0); g.add(tl);
+      [[1.35, 0.8], [1.35, -0.8], [-1.35, 0.8], [-1.35, -0.8]].forEach(([x, z]) => { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.3, 14), new THREE.MeshStandardMaterial({ color: 0x0d0d0d })); wh.rotation.x = Math.PI / 2; wh.position.set(x, 0.36, z); g.add(wh); });
+      g.position.set(25 + i * 28, 0, lanes[i % 4]);
+      g.userData.v = rnd(50, 120); // their speed in km/h
+      scene.add(g); traffic.push(g);
+    }
+
+    // skyline + Golden Gate on the horizon, always ahead of the car
+    const sky = canvasTex(2048, 512, (g, w, h) => {
+      g.fillStyle = "rgba(0,0,0,0)"; g.fillRect(0, 0, w, h);
+      g.fillStyle = "#1c1530";
+      for (let x = 0; x < w; x += rnd(18, 46)) { const bh = rnd(60, 260); g.fillRect(x, h - bh, rnd(16, 40), bh); }
+      // transamerica-style spire
+      g.beginPath(); g.moveTo(560, h); g.lineTo(590, h - 330); g.lineTo(620, h); g.fill();
+      // the bridge
+      g.fillStyle = "#b8452c";
+      [1300, 1700].forEach(tx => { g.fillRect(tx, h - 330, 22, 330); g.fillRect(tx - 6, h - 250, 34, 8); g.fillRect(tx - 6, h - 160, 34, 8); });
+      g.fillRect(1150, h - 120, 750, 10);
+      g.strokeStyle = "#b8452c"; g.lineWidth = 4; g.beginPath();
+      g.moveTo(1150, h - 230); g.quadraticCurveTo(1225, h - 140, 1311, h - 325); g.quadraticCurveTo(1500, h - 120, 1711, h - 325); g.quadraticCurveTo(1800, h - 140, 1900, h - 230); g.stroke();
+    });
+    const skyM = new THREE.MeshBasicMaterial({ map: sky, transparent: true, fog: false, depthWrite: false });
+    const skyline = new THREE.Mesh(new THREE.PlaneGeometry(520, 130), skyM);
+    skyline.rotation.y = -Math.PI / 2; skyline.position.set(190, 58, 0); skyline.renderOrder = -1; scene.add(skyline);
+  }
+
+  function drive(dt) {
+    const v = speed / 3.6 * dt; // metres this frame
+    roadTex.offset.x = (roadTex.offset.x + v / 8) % 1;
+    for (const m of movers) { m.position.x -= v; if (m.position.x < BACK) m.position.x += SPAN; }
+    // steering: smooth input, more grip at speed
+    const want = (steerR ? 1 : 0) - (steerL ? 1 : 0);
+    steer += (want - steer) * Math.min(1, dt * 8);
+    const moving = Math.min(1, speed / 25);
+    car.position.z = Math.max(-5.2, Math.min(5.2, car.position.z + steer * dt * (3 + speed * 0.045) * moving));
+    car.rotation.y = -steer * 0.16 * moving;
+    frontWheels.forEach(w => { w.rotation.y = -steer * 0.45; });
+    // traffic drifts relative to us; wrap around; bump if we hit one
+    for (const t of traffic) {
+      t.position.x -= (speed - t.userData.v) / 3.6 * dt;
+      if (t.position.x < BACK) { t.position.x += SPAN - 40; t.userData.v = rnd(50, 120); }
+      if (t.position.x > BACK + SPAN) t.position.x -= SPAN - 40;
+      if (Math.abs(t.position.x) < 4.4 && Math.abs(t.position.z - car.position.z) < 1.9) {
+        if (t.position.x < 0) { t.position.z = lanes[(lanes.indexOf(t.position.z) + 1) % 4]; continue; } // coming from behind: it changes lane
+        speed *= 0.6; bump = 0.25; car.position.z += Math.sign(car.position.z - t.position.z || 1) * 0.5;
+      }
+    }
+    bump = Math.max(0, bump - dt);
   }
 
   const colors = { chrome: [0xe6e6e6, 0.85, 0.2], blue: [0x123a8c, 0.6, 0.25], red: [0xb3121b, 0.5, 0.25], black: [0x0e0e0e, 0.7, 0.2] };
@@ -1185,18 +1329,26 @@ Total waitForTimeout:   <span class="k">240</span>
   }
   addEventListener("resize", resize);
 
-  function frame() {
+  let lastT = 0;
+  function frame(now) {
     if (!running) return;
-    if (!dragging) yaw += spinV;
+    now = now || performance.now();
+    const dt = Math.min(0.05, lastT ? (now - lastT) / 1000 : 0.016); lastT = now;
+    if (!dragging && chase < 0.5) yaw += spinV;
     pitch = Math.max(0.02, Math.min(0.6, pitch));
     const r = 9.5;
-    camera.position.set(Math.sin(yaw) * Math.cos(pitch) * r, 0.7 + Math.sin(pitch) * r, Math.cos(yaw) * Math.cos(pitch) * r);
-    camera.lookAt(0, 0.6, 0);
+    // orbit view when parked, chase cam once you drive
+    chase += (((speed > 6 || steerL || steerR) && !dragging ? 1 : 0) - chase) * Math.min(1, dt * 2.2);
+    const cz = car ? car.position.z : 0, shake = bump > 0 ? (Math.random() - 0.5) * 0.15 : 0;
+    const ox = Math.sin(yaw) * Math.cos(pitch) * r, oy = 0.7 + Math.sin(pitch) * r, oz = Math.cos(yaw) * Math.cos(pitch) * r;
+    const hx = -8.5, hy = 2.9 + speed / 240 * 0.6, hz = cz * 0.7;
+    camera.position.set(ox + (hx - ox) * chase + shake, oy + (hy - oy) * chase, oz + (hz - oz) * chase);
+    camera.lookAt(8 * chase, 0.6 + 0.4 * chase, cz * chase);
     const target = revving ? 240 : 0;
     speed += (target - speed) * (revving ? 0.025 : 0.04);
     const wr = speed * 0.0018 + (revving ? 0 : 0.002);
     wheels.forEach(w => w.rotation.z -= wr);
-    grid.position.x = (grid.position.x - speed * 0.0009) % 1;
+    drive(dt);
     car.position.y = 0.04 + (speed > 5 ? Math.sin(performance.now() * 0.05) * 0.004 * (speed / 240) : 0);
     speedEl.textContent = Math.round(speed) + " km/h";
     renderer.render(scene, camera);
@@ -1208,11 +1360,11 @@ Total waitForTimeout:   <span class="k">240</span>
     lastFocus = document.activeElement;
     stopMainMusic(); // only one song at a time
     dlg.classList.add("open"); document.body.style.overflow = "hidden";
-    resize(); running = true; cancelAnimationFrame(raf); frame(); closeBtn.focus();
+    resize(); running = true; lastT = 0; cancelAnimationFrame(raf); frame(); closeBtn.focus();
   }
   function close() {
     dlg.classList.remove("open"); document.body.style.overflow = ""; running = false; cancelAnimationFrame(raf);
-    revving = false; revBtn.classList.remove("on"); stopMusic(); if (lastFocus) lastFocus.focus();
+    revving = false; steerL = steerR = false; revBtn.classList.remove("on"); stopMusic(); if (lastFocus) lastFocus.focus();
   }
   const musicBtn = document.getElementById("garageMusic"), player = document.getElementById("garagePlayer");
   const TOKYO_DRIFT = "pS5d77DQHOI"; // Teriyaki Boyz - Tokyo Drift (official upload on YouTube)
@@ -1255,6 +1407,23 @@ Total waitForTimeout:   <span class="k">240</span>
   ["pointerup", "pointerleave", "pointercancel"].forEach(ev => revBtn.addEventListener(ev, revOff));
   revBtn.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") revOn(e); });
   revBtn.addEventListener("keyup", revOff);
+
+  // steering: hold the ◀ ▶ buttons, or arrows / A D; ↑ or W is the gas
+  [["garageLeft", v => (steerL = v)], ["garageRight", v => (steerR = v)]].forEach(([id, set]) => {
+    const b = document.getElementById(id);
+    b.addEventListener("pointerdown", e => { e.preventDefault(); set(true); b.classList.add("on"); });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, () => { set(false); b.classList.remove("on"); }));
+  });
+  const keyMap = { ArrowLeft: "l", a: "l", A: "l", ArrowRight: "r", d: "r", D: "r", ArrowUp: "g", w: "g", W: "g" };
+  function onKey(e, down) {
+    if (!dlg.classList.contains("open")) return;
+    const k = keyMap[e.key]; if (!k) return;
+    e.preventDefault();
+    if (k === "l") steerL = down; else if (k === "r") steerR = down;
+    else { revving = down; revBtn.classList.toggle("on", down); }
+  }
+  addEventListener("keydown", e => onKey(e, true));
+  addEventListener("keyup", e => onKey(e, false));
 })();
 </script>
 </body>
