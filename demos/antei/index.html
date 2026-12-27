@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flake proof · demo</title>
+<style>
+:root{--bg:#fafaf9;--card:#fff;--fg:#18181b;--muted:#71717a;--line:#e4e4e7;--ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#b45309;--warnbg:#fef3c7;--code:#f4f4f5;--accent:#4f46e5}
+@media (prefers-color-scheme:dark){:root{--bg:#0c0c0e;--card:#16161a;--fg:#f4f4f5;--muted:#a1a1aa;--line:#27272a;--ok:#4ade80;--okbg:#052e16;--bad:#f87171;--badbg:#450a0a;--warn:#fbbf24;--warnbg:#451a03;--code:#1f1f24;--accent:#818cf8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:28px;margin:0;letter-spacing:-.02em}.meta{color:var(--muted);font-size:13px}.brand{font-weight:700;color:var(--accent)}
+h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em}.small{font-size:13px;font-weight:400}
+section,.verdict{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:16px}
+.verdict{display:flex;gap:16px;align-items:center}.verdict .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.verdict.good{border-color:var(--ok);background:var(--okbg)}.verdict.good .dot{background:var(--ok)}
+.verdict.warn{border-color:var(--warn);background:var(--warnbg)}.verdict.warn .dot{background:var(--warn)}
+.verdict.bad{border-color:var(--bad);background:var(--badbg)}.verdict.bad .dot{background:var(--bad)}
+.verdict b{font-size:18px;display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.value{font-size:34px;font-weight:750;letter-spacing:-.02em;margin:2px 0}.sub{font-size:13px;color:var(--muted)}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}.muted{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left;font-weight:600}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr:last-child td{border-bottom:0}.num{text-align:right;white-space:nowrap}
+.tname{font-weight:600}.fname{font-size:12px;color:var(--muted)}.err{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--muted);margin-top:4px}
+.strip{display:flex;gap:3px;flex-wrap:wrap;max-width:320px}.sq{width:14px;height:14px;border-radius:3px}.sq.ok{background:var(--ok)}.sq.bad{background:var(--bad)}
+.cause{padding:12px 0;border-bottom:1px solid var(--line)}.cause:last-child{border-bottom:0}.cause-head{display:flex;justify-content:space-between}
+.bar{height:8px;background:var(--code);border-radius:6px;margin:8px 0;overflow:hidden}.bar span{display:block;height:100%;background:var(--bad);border-radius:6px}
+.fix{font-size:14px}.evidence{font-size:12px;color:var(--muted);margin-top:4px}
+details{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:10px 0}summary{cursor:pointer}
+.pill{font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px;font-weight:700}
+.pill.high{background:var(--badbg);color:var(--bad)}.pill.medium{background:var(--warnbg);color:var(--warn)}.pill.low{background:var(--code);color:var(--muted)}
+.why{color:var(--muted);font-size:14px}.findings{list-style:none;padding:0;margin:0}.findings li{padding:8px 0;border-top:1px dashed var(--line)}
+.where{font:12px ui-monospace,Menlo,Consolas,monospace;color:var(--muted)}
+pre.code,code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--code);border-radius:6px}
+pre.code{padding:8px 10px;margin:4px 0;font-size:13px;white-space:pre-wrap;word-break:break-word}code{padding:1px 5px;font-size:.92em}
+.suggest{font-size:13px;margin-top:6px}pre.code.eg{border-left:3px solid var(--accent)}.suggest::before{content:"→ ";color:var(--accent);font-weight:700}
+.md{position:relative}.md pre{background:var(--code);padding:14px;border-radius:10px;white-space:pre-wrap;font:13px ui-monospace,Menlo,Consolas,monospace;margin:0}
+button{position:absolute;top:10px;right:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+button.cp{position:static;margin-top:8px;font-size:12px;padding:4px 10px;color:var(--accent)}
+footer{margin-top:24px;color:var(--muted);font-size:13px}
+@media print{body{background:#fff}section,.verdict,.stat{break-inside:avoid}button{display:none}details{display:block}details>*{display:block}}
+</style></head><body><div class="wrap">
+<header><div><h1>Flake proof · demo</h1><div class="meta">2026-12-27 10:24 UTC · <span class="brand">antei</span></div></div></header>
+<div class="verdict good"><span class="dot"></span><div><b>Fixed and proven</b>Pass rate went from 30% to 100% over 10 runs per test with retries off, even with every API call slowed by up to 1500 ms.</div></div>
+<div class="stats"><div class="stat"><div class="label">Before</div><div class="value bad">3/10</div><div class="sub">30% passed · normal run</div></div><div class="stat"><div class="label">After</div><div class="value ok">10/10</div><div class="sub">100% passed · API calls slowed 0-1500 ms</div></div><div class="stat"><div class="label">Flaky tests</div><div class="value ok">1 → 0</div><div class="sub">0 always failing · 1 test(s)</div></div><div class="stat"><div class="label">Each test ran</div><div class="value ">10×</div><div class="sub">retries off, one worker, so a flaky test can't pass on a retry</div></div></div>
+<section><h2>Why it failed</h2>
+    <div class="cause"><div class="cause-head"><b>API race</b><span class="muted">7 failure(s)</span></div>
+    <div class="bar"><span style="width:100%"></span></div>
+    <div class="fix">The test read a value before the data arrived. Use a retrying assertion (<code>toHaveText</code>, <code>toHaveCount</code>) or wait for the response.</div><div class="evidence">Evidence: assertion saw a different value than expected (data arrived late or out of order): &quot;toBe(&quot;</div></div></section>
+<section><h2>Before: every run</h2><table><thead><tr><th>Test</th><th>Every run</th><th class="num">Passed</th><th class="num">Avg</th></tr></thead><tbody><tr><td><div class="tname">shows the orders</div><div class="fname">orders.spec.ts</div><div class="err">Error: expect(received).toBe(expected) // Object.is equality  Expected: &quot;Loaded&quot;</div><button class="cp" data-copy="Fix a flaky Playwright test. It failed 7 of 10 runs with retries off.
+Test: &quot;shows the orders&quot; in orders.spec.ts
+Error: Error: expect(received).toBe(expected) // Object.is equality  Expected: &quot;Loaded&quot;
+Likely cause: API race. The test read a value before the data arrived. Use a retrying assertion (toHaveText, toHaveCount) or wait for the response.
+Rules: change only what's needed in this test. Don't add waitForTimeout, sleeps or retries. Prefer web-first assertions (expect(locator).toBeVisible / toHaveText / toHaveCount) and getByRole / getByTestId locators.
+Then prove it: npx antei verify orders.spec.ts --repeat 10 --stress">Copy fix prompt for Cursor / Claude</button></td><td><div class="strip" aria-label="3 of 10 runs passed"><span class="sq bad" title="run 1: failed"></span><span class="sq bad" title="run 2: failed"></span><span class="sq bad" title="run 3: failed"></span><span class="sq bad" title="run 4: failed"></span><span class="sq ok" title="run 5: passed"></span><span class="sq bad" title="run 6: failed"></span><span class="sq bad" title="run 7: failed"></span><span class="sq ok" title="run 8: passed"></span><span class="sq ok" title="run 9: passed"></span><span class="sq bad" title="run 10: failed"></span></div></td><td class="num warn">3/10</td><td class="num muted">1.0s</td></tr></tbody></table></section>
+<section><h2>After: every run</h2><table><thead><tr><th>Test</th><th>Every run</th><th class="num">Passed</th><th class="num">Avg</th></tr></thead><tbody><tr><td><div class="tname">shows the orders</div><div class="fname">orders.spec.ts</div></td><td><div class="strip" aria-label="10 of 10 runs passed"><span class="sq ok" title="run 1: passed"></span><span class="sq ok" title="run 2: passed"></span><span class="sq ok" title="run 3: passed"></span><span class="sq ok" title="run 4: passed"></span><span class="sq ok" title="run 5: passed"></span><span class="sq ok" title="run 6: passed"></span><span class="sq ok" title="run 7: passed"></span><span class="sq ok" title="run 8: passed"></span><span class="sq ok" title="run 9: passed"></span><span class="sq ok" title="run 10: passed"></span></div></td><td class="num ok">10/10</td><td class="num muted">1.6s</td></tr></tbody></table></section>
+
+<section><h2>Static scan <span class="muted small">3 issue(s), no browser launched</span></h2><details open><summary><span class="pill high">high</span> <b>Hard-coded sleep</b> <span class="muted">× 1</span></summary>
+      <p class="why">waitForTimeout waits a fixed time: too short on a slow CI runner (flaky), too long everywhere else (slow). Wait for the thing you need instead.</p><ul class="findings"><li><div class="where">tests/orders.spec.ts:5</div><pre class="code">page.waitForTimeout(800)</pre><div class="suggest">replace with a wait for what you need, for example:</div><pre class="code eg">await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+await page.waitForResponse((r) =&gt; r.url().includes('/api/save') &amp;&amp; r.ok());</pre><button class="cp" data-copy="Fix a flaky Playwright test.
+File: tests/orders.spec.ts:5
+Code: page.waitForTimeout(800)
+Problem: Hard-coded sleep. waitForTimeout waits a fixed time: too short on a slow CI runner (flaky), too long everywhere else (slow). Wait for the thing you need instead.
+Suggested fix: replace with a wait for what you need, e.g. await expect(page.getByRole('button', { name: 'Save' })).toBeVisible(); await page.waitForResponse((r) =&gt; r.url().includes('/api/save') &amp;&amp; r.ok());
+Rules: change only what's needed in this test. Don't add waitForTimeout, sleeps or retries. Prefer web-first assertions (expect(locator).toBeVisible / toHaveText / toHaveCount) and getByRole / getByTestId locators.
+Then prove it: npx antei verify tests/orders.spec.ts --repeat 10 --stress">Copy fix prompt for Cursor / Claude</button></li></ul></details><details ><summary><span class="pill medium">medium</span> <b>Brittle locator</b> <span class="muted">× 1</span></summary>
+      <p class="why">nth-child, XPath, long CSS chains and generated class names break when the layout or build changes. Prefer getByRole / getByLabel / getByTestId.</p><ul class="findings"><li><div class="where">tests/orders.spec.ts:7</div><pre class="code">&quot;body &gt; ul#list &gt; li:nth-child(3)&quot;</pre><div class="suggest">use a user-facing locator, e.g. page.getByRole('button', { name: '...' }), page.getByLabel('...'), or page.getByTestId('...')</div><button class="cp" data-copy="Fix a flaky Playwright test.
+File: tests/orders.spec.ts:7
+Code: &quot;body &gt; ul#list &gt; li:nth-child(3)&quot;
+Problem: Brittle locator. nth-child, XPath, long CSS chains and generated class names break when the layout or build changes. Prefer getByRole / getByLabel / getByTestId.
+Suggested fix: use a user-facing locator, e.g. page.getByRole('button', { name: '...' }), page.getByLabel('...'), or page.getByTestId('...')
+Rules: change only what's needed in this test. Don't add waitForTimeout, sleeps or retries. Prefer web-first assertions (expect(locator).toBeVisible / toHaveText / toHaveCount) and getByRole / getByTestId locators.
+Then prove it: npx antei verify tests/orders.spec.ts --repeat 10 --stress">Copy fix prompt for Cursor / Claude</button></li></ul></details><details ><summary><span class="pill medium">medium</span> <b>Retries hide flakes</b> <span class="muted">× 1</span></summary>
+      <p class="why">retries &gt; 0 makes a test that fails 1 in 3 runs look green. Keep retries for CI stability if you must, but measure with retries: 0.</p><ul class="findings"><li><div class="where">playwright.config.ts:5</div><pre class="code">retries: 2</pre><button class="cp" data-copy="Fix a flaky Playwright test.
+File: playwright.config.ts:5
+Code: retries: 2
+Problem: Retries hide flakes. retries &gt; 0 makes a test that fails 1 in 3 runs look green. Keep retries for CI stability if you must, but measure with retries: 0.
+Rules: change only what's needed in this test. Don't add waitForTimeout, sleeps or retries. Prefer web-first assertions (expect(locator).toBeVisible / toHaveText / toHaveCount) and getByRole / getByTestId locators.
+Then prove it: npx antei verify playwright.config.ts --repeat 10 --stress">Copy fix prompt for Cursor / Claude</button></li></ul></details></section>
+<section><h2>Paste into your PR</h2><div class="md"><button onclick="navigator.clipboard.writeText(document.getElementById('md').innerText).then(()=>{this.textContent='Copied'})">Copy</button><pre id="md">![flake-proof](https://img.shields.io/badge/flake--proof-10%2F10%20pass%2C%20retries%200-brightgreen)
+
+Flake check: **3/10 passed → 10/10 passed** (repeat 10×, retries 0, stress 0-1500 ms, measured with antei)</pre></div></section>
+<footer>Each test ran 10 times with retries off and one worker, so a flaky test can't pass on a retry. Command: <code>npx playwright test tests/orders.spec.ts --repeat-each=10 --retries=0 --reporter=json --workers=1</code></footer>
+</div><script>document.querySelectorAll("button.cp").forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(b.getAttribute("data-copy")).then(function(){var t=b.textContent;b.textContent="Copied, paste into your AI editor";setTimeout(function(){b.textContent=t},2000)})}})</script></body></html>
