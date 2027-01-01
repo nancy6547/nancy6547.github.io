@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>antei · Know whether your Playwright fix actually worked</title><meta name="description" content="Open-source Playwright reliability. Find flaky-test patterns, rerun with retries off, and compare before and after with a verdict you can put in the pull request.">
 <meta property="og:type" content="website"><meta property="og:title" content="antei · Know whether your Playwright fix actually worked"><meta property="og:description" content="Open-source Playwright reliability. Find flaky-test patterns, rerun with retries off, and compare before and after with a verdict you can put in the pull request.">
-<meta property="og:image" content="https://nancy6547.github.io/antei/social.png"><meta property="og:url" content="https://nancy6547.github.io/antei/">
+<meta property="og:image" content="https://antei.pages.dev/social.png"><meta property="og:url" content="https://antei.pages.dev/"><link rel="canonical" href="https://antei.pages.dev/">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0B0E">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHRpdGxlPmFudGVpPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzE1MTUxQSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNiAxMDYpIHNjYWxlKDEuMTcpIj48cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjAgNDZhODIgODIgMCAxIDAgMCAxNjRhODIgODIgMCAxIDAgMC0xNjR6bTAgMzRhNDggNDggMCAxIDEgMCA5NmE0OCA0OCAwIDEgMSAwLTk2eiIvPjxyZWN0IHg9IjE4MyIgeT0iNTAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxNTYiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSI5MiIgeT0iMTIwIiB3aWR0aD0iNTYiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjRTA1MzNDIi8+PC9nPjwvc3ZnPgo="><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20270101d"><style>
+<link rel="stylesheet" href="style.css?v=20270101e"><style>
 /* ---------- premium home ---------- */
 body.home{background:#08080A}
 .home .top{background:rgba(8,8,10,.6)}
@@ -28,6 +28,14 @@ body.home{background:#08080A}
 .x-btn .k{font:500 12px "JetBrains Mono",ui-monospace,monospace;color:var(--faint);margin-left:2px}
 .x-install{display:inline-flex;align-items:center;gap:12px;margin-top:22px;color:var(--faint);font:13.5px "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .x-install span{color:var(--dim)}.x-install button{background:none;border:0;color:var(--faint);cursor:pointer;font:inherit;padding:2px 6px;border-radius:6px}.x-install button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+
+#field{position:absolute;left:0;right:0;top:0;height:min(1180px,136vh);width:100%;display:block;z-index:0}
+.x-hero .vign{position:absolute;left:0;right:0;top:0;height:min(1180px,136vh);background:radial-gradient(ellipse 48% 46% at 50% 40%,rgba(8,8,10,.9) 0%,rgba(8,8,10,.6) 50%,transparent 80%),linear-gradient(180deg,rgba(8,8,10,.6),transparent 18%,transparent 58%,rgba(8,8,10,.85) 78%,#08080A);z-index:1;pointer-events:none}
+.x-install,.field-key{background:rgba(8,8,10,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:6px 12px}
+.field-key{width:fit-content;margin-left:auto;margin-right:auto}
+.field-key{position:relative;z-index:2;display:flex;gap:22px;justify-content:center;margin-top:18px;color:#6E6A64;font:12px "JetBrains Mono",ui-monospace,monospace}
+.field-key i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:7px;vertical-align:0}.field-key .kf{background:#E0533C}.field-key .kp{background:#7BC47F}.field-key .kt{color:#8F8B84}
+@media(max-width:700px){#field,.x-hero .vign{height:100vh}.field-key{flex-wrap:wrap;gap:10px 16px}}
 /* product frame */
 .frame-wrap{perspective:1800px;margin:64px auto 0;max-width:1180px;padding:0 28px}
 .frame{position:relative;border-radius:18px;padding:8px;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));box-shadow:0 60px 120px -40px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04);transform:rotateX(18deg) scale(.94);transform-origin:50% 0;transition:transform .2s linear;will-change:transform}
@@ -94,21 +102,22 @@ body.home{background:#08080A}
 .fx.in{opacity:1;transform:none;filter:none}
 .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}
 @media(prefers-reduced-motion:reduce){.fx{opacity:1;transform:none;filter:none;transition:none}.frame{transform:none!important}.frame .sheen{display:none}.runs2 .sq i,.bar2 .t span{opacity:1;transform:none;transition:none}}
-@media(max-width:700px){.x-hero{padding-top:90px}.frame{transform:none}.frame-wrap{margin-top:50px;padding:0 14px}.x-sec{padding:90px 0}.cell{min-height:0;padding:24px}.repo{font-size:16px}}
+@media(max-width:700px){.x-h1 br.d{display:none}.x-hero{padding-top:90px}.frame{transform:none}.frame-wrap{margin-top:50px;padding:0 14px}.x-sec{padding:90px 0}.cell{min-height:0;padding:24px}.repo{font-size:16px}}
 </style></head><body class="home"><header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="antei home"><svg class="logo" role="img" aria-label="antei" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 256" width="657" height="256"><path fill="#FFFFFF" fill-rule="evenodd" d="M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z"/><rect x="183" y="50" width="34" height="156" fill="#FFFFFF"/><rect x="92" y="120" width="56" height="16" rx="8" fill="#E0533C"/><path fill="#FFFFFF" transform="translate(296 188) scale(1.0)" d="M32.958984375 1.6845703125Q25.1953125 1.6845703125 18.9697265625 -1.13525390625Q12.744140625 -3.955078125 9.1552734375 -9.4482421875Q5.56640625 -14.94140625 5.56640625 -22.998046875Q5.56640625 -29.9560546875 8.16650390625 -34.4970703125Q10.7666015625 -39.0380859375 15.19775390625 -41.748046875Q19.62890625 -44.4580078125 25.1953125 -45.849609375Q30.76171875 -47.2412109375 36.767578125 -47.8271484375Q43.8720703125 -48.6328125 48.33984375 -49.21875Q52.8076171875 -49.8046875 54.89501953125 -51.123046875Q56.982421875 -52.44140625 56.982421875 -55.224609375V-55.5908203125Q56.982421875 -59.619140625 55.37109375 -62.43896484375Q53.759765625 -65.2587890625 50.57373046875 -66.76025390625Q47.3876953125 -68.26171875 42.7001953125 -68.26171875Q37.939453125 -68.26171875 34.46044921875 -66.796875Q30.9814453125 -65.33203125 28.7841796875 -62.98828125Q26.5869140625 -60.64453125 25.5615234375 -57.9345703125L7.91015625 -61.5234375Q10.3271484375 -68.7744140625 15.380859375 -73.49853515625Q20.4345703125 -78.22265625 27.42919921875 -80.56640625Q34.423828125 -82.91015625 42.626953125 -82.91015625Q48.4130859375 -82.91015625 54.30908203125 -81.55517578125Q60.205078125 -80.2001953125 65.1123046875 -76.9775390625Q70.01953125 -73.7548828125 73.0224609375 -68.3349609375Q76.025390625 -62.9150390625 76.025390625 -54.7119140625V0.0H57.7880859375V-11.279296875H57.0556640625Q55.224609375 -7.8369140625 52.03857421875 -4.87060546875Q48.8525390625 -1.904296875 44.12841796875 -0.10986328125Q39.404296875 1.6845703125 32.958984375 1.6845703125ZM37.8662109375 -12.451171875Q43.798828125 -12.451171875 48.08349609375 -14.794921875Q52.3681640625 -17.138671875 54.74853515625 -20.98388671875Q57.12890625 -24.8291015625 57.12890625 -29.3701171875V-39.0380859375Q56.1767578125 -38.3056640625 53.94287109375 -37.646484375Q51.708984375 -36.9873046875 48.96240234375 -36.474609375Q46.2158203125 -35.9619140625 43.54248046875 -35.595703125Q40.869140625 -35.2294921875 39.0380859375 -35.009765625Q34.7900390625 -34.423828125 31.34765625 -33.10546875Q27.9052734375 -31.787109375 25.96435546875 -29.40673828125Q24.0234375 -27.0263671875 24.0234375 -23.2177734375Q24.0234375 -19.7021484375 25.81787109375 -17.32177734375Q27.6123046875 -14.94140625 30.72509765625 -13.6962890625Q33.837890625 -12.451171875 37.8662109375 -12.451171875Z M110.783203125 -47.9736328125V0.0H91.740234375V-81.884765625H109.7578125L110.05078125 -61.669921875H108.5126953125Q111.955078125 -72.2900390625 118.6201171875 -77.60009765625Q125.28515625 -82.91015625 135.3193359375 -82.91015625Q143.7421875 -82.91015625 150.041015625 -79.3212890625Q156.33984375 -75.732421875 159.81884765625 -68.84765625Q163.2978515625 -61.962890625 163.2978515625 -52.0751953125V0.0H144.2548828125V-49.1455078125Q144.2548828125 -57.3486328125 140.0068359375 -62.0361328125Q135.7587890625 -66.7236328125 128.2880859375 -66.7236328125Q123.234375 -66.7236328125 119.279296875 -64.5263671875Q115.32421875 -62.3291015625 113.0537109375 -58.11767578125Q110.783203125 -53.90625 110.783203125 -47.9736328125Z M216.87890625 -81.884765625V-66.943359375H170.3701171875V-81.884765625ZM182.015625 -101.3671875H201.05859375V-23.0712890625Q201.05859375 -18.603515625 202.962890625 -16.51611328125Q204.8671875 -14.4287109375 209.1884765625 -14.4287109375Q210.5068359375 -14.4287109375 212.66748046875 -14.75830078125Q214.828125 -15.087890625 216.146484375 -15.380859375L219.1494140625 -0.6591796875Q216.0 0.29296875 212.7041015625 0.69580078125Q209.408203125 1.0986328125 206.4052734375 1.0986328125Q194.61328125 1.0986328125 188.314453125 -4.7607421875Q182.015625 -10.6201171875 182.015625 -21.4599609375Z M263.6484375 1.6845703125Q251.2705078125 1.6845703125 242.37158203125 -3.515625Q233.47265625 -8.7158203125 228.67529296875 -18.1640625Q223.8779296875 -27.6123046875 223.8779296875 -40.4296875Q223.8779296875 -53.1005859375 228.60205078125 -62.6220703125Q233.326171875 -72.1435546875 242.00537109375 -77.52685546875Q250.6845703125 -82.91015625 262.4033203125 -82.91015625Q269.8740234375 -82.91015625 276.64892578125 -80.4931640625Q283.423828125 -78.076171875 288.66064453125 -73.0224609375Q293.8974609375 -67.96875 296.86376953125 -60.16845703125Q299.830078125 -52.3681640625 299.830078125 -41.6015625V-35.595703125H232.88671875V-48.5595703125H290.3818359375L281.4462890625 -44.7509765625Q281.4462890625 -51.6357421875 279.322265625 -56.87255859375Q277.1982421875 -62.109375 272.98681640625 -65.0390625Q268.775390625 -67.96875 262.4765625 -67.96875Q256.177734375 -67.96875 251.783203125 -65.00244140625Q247.388671875 -62.0361328125 245.08154296875 -57.09228515625Q242.7744140625 -52.1484375 242.7744140625 -46.0693359375V-37.1337890625Q242.7744140625 -29.3701171875 245.4111328125 -24.0234375Q248.0478515625 -18.6767578125 252.80859375 -15.966796875Q257.5693359375 -13.2568359375 263.8681640625 -13.2568359375Q268.04296875 -13.2568359375 271.44873046875 -14.46533203125Q274.8544921875 -15.673828125 277.3447265625 -18.05419921875Q279.8349609375 -20.4345703125 281.080078125 -23.876953125L298.5849609375 -20.2880859375Q296.607421875 -13.6962890625 291.8466796875 -8.75244140625Q287.0859375 -3.80859375 279.94482421875 -1.06201171875Q272.8037109375 1.6845703125 263.6484375 1.6845703125Z M311.6630859375 0.0V-81.884765625H330.7060546875V0.0ZM321.1845703125 -93.45703125Q316.6435546875 -93.45703125 313.38427734375 -96.533203125Q310.125 -99.609375 310.125 -103.857421875Q310.125 -108.251953125 313.38427734375 -111.29150390625Q316.6435546875 -114.3310546875 321.1845703125 -114.3310546875Q325.798828125 -114.3310546875 329.05810546875 -111.29150390625Q332.3173828125 -108.251953125 332.3173828125 -103.9306640625Q332.3173828125 -99.609375 329.05810546875 -96.533203125Q325.798828125 -93.45703125 321.1845703125 -93.45703125Z"/></svg>
 </a><nav class="menu"><a href="index.html#how" class="on">Product</a><a href="demo.html">Demo</a><a href="app/index.html">Workspace</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav>
 <div class="right"><a class="gh" href="https://github.com/nancy6547/antei"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a><a class="btn sm ghost" href="contact.html">Book a call</a><a class="btn sm" href="docs.html#install">Get started</a></div></div></header>
 <main>
 <section class="x-hero">
-<div class="light" aria-hidden="true"></div><div class="lines" aria-hidden="true"></div>
-<div class="wrap" style="position:relative">
+<canvas id="field" aria-hidden="true"></canvas><div class="vign" aria-hidden="true"></div>
+<div class="wrap" style="position:relative;z-index:2">
 <a class="pill fx" href="https://github.com/grafana/grafana/pull/141206"><span class="dotg"></span><span><b>Merged in grafana/grafana</b> · a flaky-test fix found by antei</span><span class="arr">→</span></a>
-<h1 class="x-h1 fx d1">Know whether your<br>Playwright fix<br><span class="r">actually worked.</span></h1>
+<h1 class="x-h1 fx d1">Know whether your<br class="d"> Playwright fix<br class="d"> <span class="r">actually worked.</span></h1>
 <p class="x-lead fx d2">antei finds the patterns that make tests flaky, reruns them with retries off, and compares before and after. You get a verdict backed by real runs, not a hunch.</p>
 <div class="x-cta fx d3"><a class="x-btn pri" href="demo.html">Try the demo</a><a class="x-btn sec" href="docs.html#install">Install CLI</a></div>
 <div class="x-install fx d4"><span>$ npx @nancys6549/antei init</span><button data-copy="npx @nancys6549/antei init" aria-label="Copy install command">copy</button></div>
+<div class="field-key fx d5"><span><i class="kf"></i>failed run</span><span><i class="kp"></i>stable run</span><span class="kt">every square is a test run · scroll to stabilize</span></div>
 </div>
-<div class="frame-wrap fx d5"><div class="frame"><img src="assets/workspace-calcom.png" alt="antei workspace on cal.com's Playwright suite: a hard-coded sleep flagged on line 58 of embed-code-generator.e2e.ts, with the source line highlighted" width="1440" height="860"><div class="sheen" aria-hidden="true"></div></div>
+<div class="frame-wrap fx d5" style="position:relative;z-index:2"><div class="frame"><img src="assets/workspace-calcom.png" alt="antei workspace on cal.com's Playwright suite: a hard-coded sleep flagged on line 58 of embed-code-generator.e2e.ts, with the source line highlighted" width="1440" height="860"><div class="sheen" aria-hidden="true"></div></div>
 <div class="frame-cap">The antei workspace on cal.com's real Playwright suite. <a href="app/index.html#/findings">Open it live</a></div></div>
 </section>
 
@@ -173,6 +182,44 @@ body.home{background:#08080A}
   }
   // spotlight follows the cursor in bento cells
   document.querySelectorAll(".cell").forEach((c) => c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }));
+
+  // stability field: every square is a test run; scroll (and the cursor) make them stable
+  const cv = document.getElementById("field");
+  if (cv && cv.getContext) {
+    const ctx = cv.getContext("2d"); let W, H, dpr, cols, rows, cells, t0 = performance.now(), mouse = { x: -1e4, y: -1e4 }, stab = 0, target = 0;
+    const FOV = 520, CAMY = 420, Z0 = 40, DZ = 22, DX = 26;
+    const setup = () => {
+      dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.ceil(W / 18) + 40; rows = 64; cells = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push({ c, r, flaky: Math.random(), phase: Math.random() * 1000, fix: 0 });
+    };
+    const proj = (x, z) => { const s = FOV / (FOV + z); return { x: W / 2 + x * s, y: H * 0.34 + CAMY * s, s }; };
+    const frame = (now) => {
+      const t = (now - t0) / 1000; stab += (target - stab) * 0.06;
+      ctx.clearRect(0, 0, W, H);
+      for (const k of cells) {
+        const x = (k.c - cols / 2) * DX, z = Z0 + k.r * DZ;
+        const p = proj(x, z); if (p.y < -20 || p.y > H + 20 || p.x < -40 || p.x > W + 40) continue;
+        const front = stab * (rows + 12) - 6;            // the stability wave moves from near to far
+        const settled = k.r < front ? 1 : 0;
+        const dm = Math.hypot(p.x - mouse.x, p.y - mouse.y); if (dm < 140) k.fix = Math.min(1, k.fix + 0.08); else k.fix *= 0.985;
+        const calm = Math.max(settled, k.fix);
+        const flick = Math.sin(t * (1.2 + k.flaky * 3.4) + k.phase) > (0.55 - k.flaky * 0.5);
+        const failed = !reduce && calm < 0.5 && k.flaky > 0.42 && flick;
+        const size = Math.max(1, 11 * p.s), a = Math.min(0.9, 0.06 + p.s * 0.95) * (1 - k.r / rows * 0.6);
+        ctx.fillStyle = failed ? `rgba(240,90,64,${a})` : calm > 0.5 ? `rgba(123,196,127,${a * (0.5 + 0.4 * calm)})` : `rgba(245,243,238,${a * 0.16})`;
+        if (failed && p.s > 0.5) { ctx.shadowColor = 'rgba(240,90,64,.6)'; ctx.shadowBlur = 8; } else ctx.shadowBlur = 0;
+        ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size * 0.62);
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    };
+    const onScroll = () => { const h = cv.clientHeight; target = Math.min(1, Math.max(0, scrollY / (h * 0.75))); if (reduce) frame(performance.now()); };
+    addEventListener("resize", () => { setup(); if (reduce) frame(performance.now()); });
+    addEventListener("scroll", onScroll, { passive: true });
+    cv.parentElement.addEventListener("pointermove", (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+    cv.parentElement.addEventListener("pointerleave", () => { mouse.x = mouse.y = -1e4; });
+    setup(); onScroll(); if (reduce) { target = stab = 0.5; } requestAnimationFrame(frame);
+  }
   // stagger run squares
   document.querySelectorAll(".runs2 .sq").forEach((row) => [...row.children].forEach((i, n) => (i.style.transitionDelay = 200 + n * 45 + "ms")));
 })();
@@ -183,4 +230,4 @@ body.home{background:#08080A}
 <div><h4>Developers</h4><a href="docs.html">Docs</a><a href="docs.html#commands">Commands</a><a href="docs.html#ci">GitHub Actions</a><a href="https://www.npmjs.com/package/@nancys6549/antei">npm</a></div>
 <div><h4>Company</h4><a href="contact.html">Contact</a><a href="contact.html#book">Book a call</a><a href="mailto:officialanteiai@gmail.com">officialanteiai@gmail.com</a><a href="https://github.com/nancy6547/antei">GitHub</a></div>
 </div><div class="base"><span>安定 · antei means “stability”</span><span>MIT licensed · © 2027 antei</span></div></div></footer>
-<script src="site.js?v=20270101d" defer></script></body></html>
+<script src="site.js?v=20270101e" defer></script></body></html>
