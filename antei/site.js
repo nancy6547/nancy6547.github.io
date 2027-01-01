@@ -148,3 +148,26 @@
   form.addEventListener("submit", (e) => { e.preventDefault(); send(false); });
   document.getElementById("bookbtn").addEventListener("click", () => send(true));
 })();
+
+// hero preview: recorded run (examples/demo, 1 Jan 2027), interactive
+(() => {
+  const pv = document.getElementById("pv"); if (!pv) return;
+  const tabs = [...pv.querySelectorAll(".pv-tabs button")], panes = [...pv.querySelectorAll(".pv-pane")];
+  let cur = 0, auto = true, timer;
+  const show = (i) => { cur = i; tabs.forEach((t, j) => { t.classList.toggle("on", j === i); t.setAttribute("aria-selected", j === i); }); panes.forEach((p, j) => p.classList.toggle("on", j === i)); };
+  tabs.forEach((t, i) => t.addEventListener("click", () => { auto = false; clearInterval(timer); show(i); }));
+  const info = document.getElementById("pv-info");
+  pv.querySelectorAll(".pv-pix").forEach((row) => {
+    const side = row.parentElement.querySelector("span").textContent;
+    [...row.dataset.seq].forEach((c, n) => {
+      const i = document.createElement("i"); i.className = c === "f" ? "f" : ""; i.tabIndex = 0;
+      i.setAttribute("aria-label", `${side} run ${n + 1}: ${c === "f" ? "failed" : "passed"}`);
+      const pick = () => { auto = false; clearInterval(timer); pv.querySelectorAll(".pv-pix i").forEach((x) => x.classList.remove("sel")); i.classList.add("sel");
+        info.innerHTML = c === "f" ? `<b style="color:var(--shu)">${side} · run ${n + 1} failed.</b> Expected "Loaded", received "Loading...": the page hadn't finished.` : `<b style="color:var(--ok)">${side} · run ${n + 1} passed.</b> ${side === "after" ? "The assertion waited until the page said Loaded." : "The page happened to load within 800 ms this time."}`; };
+      i.addEventListener("click", pick); i.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      row.appendChild(i);
+    });
+  });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) timer = setInterval(() => { if (auto) show((cur + 1) % tabs.length); }, 4200);
+  pv.addEventListener("mouseenter", () => (auto = false)); pv.addEventListener("focusin", () => (auto = false));
+})();
