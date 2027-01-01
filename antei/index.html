@@ -1,207 +1,123 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>antei · find flaky Playwright tests, verify fixes with evidence</title>
-<meta name="description" content="Open-source Playwright reliability. Find likely flaky tests, make them fail on demand, and verify fixes with before/after numbers. Try it in your browser.">
-<meta property="og:title" content="antei · Playwright reliability">
-<meta property="og:description" content="Find likely flaky Playwright tests. Verify fixes with evidence.">
-<meta property="og:image" content="https://nancy6547.github.io/antei/social.png">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHRpdGxlPmFudGVpPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzE1MTUxQSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNiAxMDYpIHNjYWxlKDEuMTcpIj48cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjAgNDZhODIgODIgMCAxIDAgMCAxNjRhODIgODIgMCAxIDAgMC0xNjR6bTAgMzRhNDggNDggMCAxIDEgMCA5NmE0OCA0OCAwIDEgMSAwLTk2eiIvPjxyZWN0IHg9IjE4MyIgeT0iNTAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxNTYiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSI5MiIgeT0iMTIwIiB3aWR0aD0iNTYiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjRTA1MzNDIi8+PC9nPjwvc3ZnPgo=">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0D0D10;--panel:#141418;--line:#24242B;--ink:#F5F3EE;--dim:#A8A49C;--faint:#6E6B66;--shu:#E0533C;--ok:#7BC47F;--warn:#E8B04A}
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--ink)}code,pre,textarea,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-nav .logo{height:30px;width:auto}
-nav .links a{color:var(--dim);text-decoration:none;margin-left:24px;font-size:14px}nav .links a:hover{color:var(--ink)}
-.hero{position:relative;padding:90px 0 80px;overflow:hidden}
-.wm{position:absolute;right:-60px;top:-10px;width:520px;fill:#fff;opacity:.04;pointer-events:none}
-.label{color:var(--shu);font-size:12px;font-weight:600;letter-spacing:.32em;text-transform:uppercase}
-h1{font-size:clamp(38px,6vw,64px);line-height:1.05;letter-spacing:-.03em;margin:18px 0 20px;max-width:760px;font-weight:700}
-.lead{color:var(--dim);font-size:19px;max-width:620px;margin:0 0 34px}
-.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-block;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:8px;font-weight:600;text-decoration:none;border:0;cursor:pointer;font:600 15px Inter}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-.btn:hover{opacity:.9}
-.cmd{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 14px;font-size:14px}
-.cmd .p{color:var(--shu)}.cmd button{background:none;border:0;color:var(--faint);cursor:pointer;font:12px Inter}.cmd button:hover{color:var(--ink)}
-.seal{width:64px;height:64px;transform:rotate(-3deg);position:absolute;right:40px;bottom:40px}
-section{padding:80px 0;border-top:1px solid var(--line)}
-h2{font-size:32px;letter-spacing:-.02em;margin:10px 0 12px}
-.sub{color:var(--dim);max-width:640px;margin:0 0 32px}
-/* playground */
-.pg{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
-@media(max-width:860px){nav .links a:not(:last-child){display:none}.pg{grid-template-columns:1fr}.wm{display:none}.seal{display:none}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.bar{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.chip{background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:99px;padding:5px 11px;font:12px Inter;cursor:pointer}
-.chip.on,.chip:hover{color:var(--ink);border-color:var(--faint)}
-.bar .sp{flex:1}
-textarea{width:100%;min-height:330px;background:transparent;color:var(--ink);border:0;outline:0;resize:vertical;padding:16px;font-size:13.5px;line-height:1.65;tab-size:2}
-.run{display:flex;gap:10px;align-items:center;padding:12px;border-top:1px solid var(--line)}
-.run small{color:var(--faint)}
-.res{padding:16px;min-height:330px;font-size:14px}
-.empty{color:var(--faint)}
-.score{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
-.score b{font-size:34px;letter-spacing:-.02em}.score span{color:var(--dim)}
-.f{border-left:3px solid var(--line);padding:8px 12px;margin:0 0 10px;background:#18181D;border-radius:0 8px 8px 0}
-.f.high{border-color:var(--shu)}.f.medium{border-color:var(--warn)}.f.low{border-color:var(--faint)}
-.f .t{font-weight:600}.f .ln{color:var(--faint);font-size:12px;margin-left:6px}.f .m{color:var(--dim);font-size:13.5px;margin-top:2px}
-.f pre{margin:8px 0 0;white-space:pre-wrap;font-size:12.5px;color:var(--ink);background:#101014;padding:8px 10px;border-radius:6px}
-.diff{margin-top:14px}.diff pre{background:#101014;border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12.5px;overflow:auto;margin:6px 0 0}
-.diff .a{color:var(--ok)}.diff .d{color:#E57A6A}.diff .h{color:var(--faint)}
-.good{color:var(--ok)}
-.note{color:var(--faint);font-size:13px;margin-top:12px}
-/* steps */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}@media(max-width:860px){.steps{grid-template-columns:1fr}}
-.step{padding:22px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.step .n{color:var(--shu);font:600 13px "JetBrains Mono"}.step h3{margin:8px 0 6px;font-size:19px}.step p{color:var(--dim);margin:0 0 12px;font-size:15px}
-.step code{font-size:12.5px;color:var(--ink);background:#101014;padding:3px 7px;border-radius:5px;display:inline-block;margin:2px 0}
-/* numbers */
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}@media(max-width:860px){.nums{grid-template-columns:1fr}}
-.num b{display:block;font-size:40px;letter-spacing:-.03em}.num span{color:var(--dim);font-size:14.5px}
-.honest{color:var(--faint);font-size:14px;margin-top:22px;max-width:760px}
-/* pilot */
-.pilot{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:start}@media(max-width:860px){.pilot{grid-template-columns:1fr}}
-.pilot ul{padding:0;margin:0;list-style:none}.pilot li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--dim)}.pilot li b{color:var(--ink)}
-.price{padding:26px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-.price b{font-size:44px;letter-spacing:-.03em}.price p{color:var(--dim)}
-footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--faint);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
-footer a{color:var(--dim);text-decoration:none;margin-right:18px}
-</style>
-</head>
-<body>
-<div class="wrap">
-<nav><svg class="logo" aria-label="antei" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 256" width="657" height="256"><path fill="#FFFFFF" fill-rule="evenodd" d="M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z"/><rect x="183" y="50" width="34" height="156" fill="#FFFFFF"/><rect x="92" y="120" width="56" height="16" rx="8" fill="var(--shu)"/><path fill="#FFFFFF" transform="translate(296 188) scale(1.0)" d="M32.958984375 1.6845703125Q25.1953125 1.6845703125 18.9697265625 -1.13525390625Q12.744140625 -3.955078125 9.1552734375 -9.4482421875Q5.56640625 -14.94140625 5.56640625 -22.998046875Q5.56640625 -29.9560546875 8.16650390625 -34.4970703125Q10.7666015625 -39.0380859375 15.19775390625 -41.748046875Q19.62890625 -44.4580078125 25.1953125 -45.849609375Q30.76171875 -47.2412109375 36.767578125 -47.8271484375Q43.8720703125 -48.6328125 48.33984375 -49.21875Q52.8076171875 -49.8046875 54.89501953125 -51.123046875Q56.982421875 -52.44140625 56.982421875 -55.224609375V-55.5908203125Q56.982421875 -59.619140625 55.37109375 -62.43896484375Q53.759765625 -65.2587890625 50.57373046875 -66.76025390625Q47.3876953125 -68.26171875 42.7001953125 -68.26171875Q37.939453125 -68.26171875 34.46044921875 -66.796875Q30.9814453125 -65.33203125 28.7841796875 -62.98828125Q26.5869140625 -60.64453125 25.5615234375 -57.9345703125L7.91015625 -61.5234375Q10.3271484375 -68.7744140625 15.380859375 -73.49853515625Q20.4345703125 -78.22265625 27.42919921875 -80.56640625Q34.423828125 -82.91015625 42.626953125 -82.91015625Q48.4130859375 -82.91015625 54.30908203125 -81.55517578125Q60.205078125 -80.2001953125 65.1123046875 -76.9775390625Q70.01953125 -73.7548828125 73.0224609375 -68.3349609375Q76.025390625 -62.9150390625 76.025390625 -54.7119140625V0.0H57.7880859375V-11.279296875H57.0556640625Q55.224609375 -7.8369140625 52.03857421875 -4.87060546875Q48.8525390625 -1.904296875 44.12841796875 -0.10986328125Q39.404296875 1.6845703125 32.958984375 1.6845703125ZM37.8662109375 -12.451171875Q43.798828125 -12.451171875 48.08349609375 -14.794921875Q52.3681640625 -17.138671875 54.74853515625 -20.98388671875Q57.12890625 -24.8291015625 57.12890625 -29.3701171875V-39.0380859375Q56.1767578125 -38.3056640625 53.94287109375 -37.646484375Q51.708984375 -36.9873046875 48.96240234375 -36.474609375Q46.2158203125 -35.9619140625 43.54248046875 -35.595703125Q40.869140625 -35.2294921875 39.0380859375 -35.009765625Q34.7900390625 -34.423828125 31.34765625 -33.10546875Q27.9052734375 -31.787109375 25.96435546875 -29.40673828125Q24.0234375 -27.0263671875 24.0234375 -23.2177734375Q24.0234375 -19.7021484375 25.81787109375 -17.32177734375Q27.6123046875 -14.94140625 30.72509765625 -13.6962890625Q33.837890625 -12.451171875 37.8662109375 -12.451171875Z M110.783203125 -47.9736328125V0.0H91.740234375V-81.884765625H109.7578125L110.05078125 -61.669921875H108.5126953125Q111.955078125 -72.2900390625 118.6201171875 -77.60009765625Q125.28515625 -82.91015625 135.3193359375 -82.91015625Q143.7421875 -82.91015625 150.041015625 -79.3212890625Q156.33984375 -75.732421875 159.81884765625 -68.84765625Q163.2978515625 -61.962890625 163.2978515625 -52.0751953125V0.0H144.2548828125V-49.1455078125Q144.2548828125 -57.3486328125 140.0068359375 -62.0361328125Q135.7587890625 -66.7236328125 128.2880859375 -66.7236328125Q123.234375 -66.7236328125 119.279296875 -64.5263671875Q115.32421875 -62.3291015625 113.0537109375 -58.11767578125Q110.783203125 -53.90625 110.783203125 -47.9736328125Z M216.87890625 -81.884765625V-66.943359375H170.3701171875V-81.884765625ZM182.015625 -101.3671875H201.05859375V-23.0712890625Q201.05859375 -18.603515625 202.962890625 -16.51611328125Q204.8671875 -14.4287109375 209.1884765625 -14.4287109375Q210.5068359375 -14.4287109375 212.66748046875 -14.75830078125Q214.828125 -15.087890625 216.146484375 -15.380859375L219.1494140625 -0.6591796875Q216.0 0.29296875 212.7041015625 0.69580078125Q209.408203125 1.0986328125 206.4052734375 1.0986328125Q194.61328125 1.0986328125 188.314453125 -4.7607421875Q182.015625 -10.6201171875 182.015625 -21.4599609375Z M263.6484375 1.6845703125Q251.2705078125 1.6845703125 242.37158203125 -3.515625Q233.47265625 -8.7158203125 228.67529296875 -18.1640625Q223.8779296875 -27.6123046875 223.8779296875 -40.4296875Q223.8779296875 -53.1005859375 228.60205078125 -62.6220703125Q233.326171875 -72.1435546875 242.00537109375 -77.52685546875Q250.6845703125 -82.91015625 262.4033203125 -82.91015625Q269.8740234375 -82.91015625 276.64892578125 -80.4931640625Q283.423828125 -78.076171875 288.66064453125 -73.0224609375Q293.8974609375 -67.96875 296.86376953125 -60.16845703125Q299.830078125 -52.3681640625 299.830078125 -41.6015625V-35.595703125H232.88671875V-48.5595703125H290.3818359375L281.4462890625 -44.7509765625Q281.4462890625 -51.6357421875 279.322265625 -56.87255859375Q277.1982421875 -62.109375 272.98681640625 -65.0390625Q268.775390625 -67.96875 262.4765625 -67.96875Q256.177734375 -67.96875 251.783203125 -65.00244140625Q247.388671875 -62.0361328125 245.08154296875 -57.09228515625Q242.7744140625 -52.1484375 242.7744140625 -46.0693359375V-37.1337890625Q242.7744140625 -29.3701171875 245.4111328125 -24.0234375Q248.0478515625 -18.6767578125 252.80859375 -15.966796875Q257.5693359375 -13.2568359375 263.8681640625 -13.2568359375Q268.04296875 -13.2568359375 271.44873046875 -14.46533203125Q274.8544921875 -15.673828125 277.3447265625 -18.05419921875Q279.8349609375 -20.4345703125 281.080078125 -23.876953125L298.5849609375 -20.2880859375Q296.607421875 -13.6962890625 291.8466796875 -8.75244140625Q287.0859375 -3.80859375 279.94482421875 -1.06201171875Q272.8037109375 1.6845703125 263.6484375 1.6845703125Z M311.6630859375 0.0V-81.884765625H330.7060546875V0.0ZM321.1845703125 -93.45703125Q316.6435546875 -93.45703125 313.38427734375 -96.533203125Q310.125 -99.609375 310.125 -103.857421875Q310.125 -108.251953125 313.38427734375 -111.29150390625Q316.6435546875 -114.3310546875 321.1845703125 -114.3310546875Q325.798828125 -114.3310546875 329.05810546875 -111.29150390625Q332.3173828125 -108.251953125 332.3173828125 -103.9306640625Q332.3173828125 -99.609375 329.05810546875 -96.533203125Q325.798828125 -93.45703125 321.1845703125 -93.45703125Z"/></svg>
-<div class="links"><a href="#try">Try it</a><a href="#how">How it works</a><a href="#pilot">Pilot</a><a href="https://github.com/nancy6547/antei">GitHub</a></div></nav>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>antei · Find flaky Playwright tests. Verify fixes with evidence.</title><meta name="description" content="Open-source Playwright reliability: find likely flaky tests, reproduce them, and verify every fix with before/after numbers. Try the scanner in your browser.">
+<meta property="og:type" content="website"><meta property="og:title" content="antei · Find flaky Playwright tests. Verify fixes with evidence."><meta property="og:description" content="Open-source Playwright reliability: find likely flaky tests, reproduce them, and verify every fix with before/after numbers. Try the scanner in your browser.">
+<meta property="og:image" content="https://nancy6547.github.io/antei/social.png"><meta property="og:url" content="https://nancy6547.github.io/antei/">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#0B0B0E">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHRpdGxlPmFudGVpPC90aXRsZT48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzE1MTUxQSIvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwNiAxMDYpIHNjYWxlKDEuMTcpIj48cGF0aCBmaWxsPSIjRkZGRkZGIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMjAgNDZhODIgODIgMCAxIDAgMCAxNjRhODIgODIgMCAxIDAgMC0xNjR6bTAgMzRhNDggNDggMCAxIDEgMCA5NmE0OCA0OCAwIDEgMSAwLTk2eiIvPjxyZWN0IHg9IjE4MyIgeT0iNTAiIHdpZHRoPSIzNCIgaGVpZ2h0PSIxNTYiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSI5MiIgeT0iMTIwIiB3aWR0aD0iNTYiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSIjRTA1MzNDIi8+PC9nPjwvc3ZnPgo="><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body><header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="antei home"><svg class="logo" role="img" aria-label="antei" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 256" width="657" height="256"><path fill="#FFFFFF" fill-rule="evenodd" d="M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z"/><rect x="183" y="50" width="34" height="156" fill="#FFFFFF"/><rect x="92" y="120" width="56" height="16" rx="8" fill="#E0533C"/><path fill="#FFFFFF" transform="translate(296 188) scale(1.0)" d="M32.958984375 1.6845703125Q25.1953125 1.6845703125 18.9697265625 -1.13525390625Q12.744140625 -3.955078125 9.1552734375 -9.4482421875Q5.56640625 -14.94140625 5.56640625 -22.998046875Q5.56640625 -29.9560546875 8.16650390625 -34.4970703125Q10.7666015625 -39.0380859375 15.19775390625 -41.748046875Q19.62890625 -44.4580078125 25.1953125 -45.849609375Q30.76171875 -47.2412109375 36.767578125 -47.8271484375Q43.8720703125 -48.6328125 48.33984375 -49.21875Q52.8076171875 -49.8046875 54.89501953125 -51.123046875Q56.982421875 -52.44140625 56.982421875 -55.224609375V-55.5908203125Q56.982421875 -59.619140625 55.37109375 -62.43896484375Q53.759765625 -65.2587890625 50.57373046875 -66.76025390625Q47.3876953125 -68.26171875 42.7001953125 -68.26171875Q37.939453125 -68.26171875 34.46044921875 -66.796875Q30.9814453125 -65.33203125 28.7841796875 -62.98828125Q26.5869140625 -60.64453125 25.5615234375 -57.9345703125L7.91015625 -61.5234375Q10.3271484375 -68.7744140625 15.380859375 -73.49853515625Q20.4345703125 -78.22265625 27.42919921875 -80.56640625Q34.423828125 -82.91015625 42.626953125 -82.91015625Q48.4130859375 -82.91015625 54.30908203125 -81.55517578125Q60.205078125 -80.2001953125 65.1123046875 -76.9775390625Q70.01953125 -73.7548828125 73.0224609375 -68.3349609375Q76.025390625 -62.9150390625 76.025390625 -54.7119140625V0.0H57.7880859375V-11.279296875H57.0556640625Q55.224609375 -7.8369140625 52.03857421875 -4.87060546875Q48.8525390625 -1.904296875 44.12841796875 -0.10986328125Q39.404296875 1.6845703125 32.958984375 1.6845703125ZM37.8662109375 -12.451171875Q43.798828125 -12.451171875 48.08349609375 -14.794921875Q52.3681640625 -17.138671875 54.74853515625 -20.98388671875Q57.12890625 -24.8291015625 57.12890625 -29.3701171875V-39.0380859375Q56.1767578125 -38.3056640625 53.94287109375 -37.646484375Q51.708984375 -36.9873046875 48.96240234375 -36.474609375Q46.2158203125 -35.9619140625 43.54248046875 -35.595703125Q40.869140625 -35.2294921875 39.0380859375 -35.009765625Q34.7900390625 -34.423828125 31.34765625 -33.10546875Q27.9052734375 -31.787109375 25.96435546875 -29.40673828125Q24.0234375 -27.0263671875 24.0234375 -23.2177734375Q24.0234375 -19.7021484375 25.81787109375 -17.32177734375Q27.6123046875 -14.94140625 30.72509765625 -13.6962890625Q33.837890625 -12.451171875 37.8662109375 -12.451171875Z M110.783203125 -47.9736328125V0.0H91.740234375V-81.884765625H109.7578125L110.05078125 -61.669921875H108.5126953125Q111.955078125 -72.2900390625 118.6201171875 -77.60009765625Q125.28515625 -82.91015625 135.3193359375 -82.91015625Q143.7421875 -82.91015625 150.041015625 -79.3212890625Q156.33984375 -75.732421875 159.81884765625 -68.84765625Q163.2978515625 -61.962890625 163.2978515625 -52.0751953125V0.0H144.2548828125V-49.1455078125Q144.2548828125 -57.3486328125 140.0068359375 -62.0361328125Q135.7587890625 -66.7236328125 128.2880859375 -66.7236328125Q123.234375 -66.7236328125 119.279296875 -64.5263671875Q115.32421875 -62.3291015625 113.0537109375 -58.11767578125Q110.783203125 -53.90625 110.783203125 -47.9736328125Z M216.87890625 -81.884765625V-66.943359375H170.3701171875V-81.884765625ZM182.015625 -101.3671875H201.05859375V-23.0712890625Q201.05859375 -18.603515625 202.962890625 -16.51611328125Q204.8671875 -14.4287109375 209.1884765625 -14.4287109375Q210.5068359375 -14.4287109375 212.66748046875 -14.75830078125Q214.828125 -15.087890625 216.146484375 -15.380859375L219.1494140625 -0.6591796875Q216.0 0.29296875 212.7041015625 0.69580078125Q209.408203125 1.0986328125 206.4052734375 1.0986328125Q194.61328125 1.0986328125 188.314453125 -4.7607421875Q182.015625 -10.6201171875 182.015625 -21.4599609375Z M263.6484375 1.6845703125Q251.2705078125 1.6845703125 242.37158203125 -3.515625Q233.47265625 -8.7158203125 228.67529296875 -18.1640625Q223.8779296875 -27.6123046875 223.8779296875 -40.4296875Q223.8779296875 -53.1005859375 228.60205078125 -62.6220703125Q233.326171875 -72.1435546875 242.00537109375 -77.52685546875Q250.6845703125 -82.91015625 262.4033203125 -82.91015625Q269.8740234375 -82.91015625 276.64892578125 -80.4931640625Q283.423828125 -78.076171875 288.66064453125 -73.0224609375Q293.8974609375 -67.96875 296.86376953125 -60.16845703125Q299.830078125 -52.3681640625 299.830078125 -41.6015625V-35.595703125H232.88671875V-48.5595703125H290.3818359375L281.4462890625 -44.7509765625Q281.4462890625 -51.6357421875 279.322265625 -56.87255859375Q277.1982421875 -62.109375 272.98681640625 -65.0390625Q268.775390625 -67.96875 262.4765625 -67.96875Q256.177734375 -67.96875 251.783203125 -65.00244140625Q247.388671875 -62.0361328125 245.08154296875 -57.09228515625Q242.7744140625 -52.1484375 242.7744140625 -46.0693359375V-37.1337890625Q242.7744140625 -29.3701171875 245.4111328125 -24.0234375Q248.0478515625 -18.6767578125 252.80859375 -15.966796875Q257.5693359375 -13.2568359375 263.8681640625 -13.2568359375Q268.04296875 -13.2568359375 271.44873046875 -14.46533203125Q274.8544921875 -15.673828125 277.3447265625 -18.05419921875Q279.8349609375 -20.4345703125 281.080078125 -23.876953125L298.5849609375 -20.2880859375Q296.607421875 -13.6962890625 291.8466796875 -8.75244140625Q287.0859375 -3.80859375 279.94482421875 -1.06201171875Q272.8037109375 1.6845703125 263.6484375 1.6845703125Z M311.6630859375 0.0V-81.884765625H330.7060546875V0.0ZM321.1845703125 -93.45703125Q316.6435546875 -93.45703125 313.38427734375 -96.533203125Q310.125 -99.609375 310.125 -103.857421875Q310.125 -108.251953125 313.38427734375 -111.29150390625Q316.6435546875 -114.3310546875 321.1845703125 -114.3310546875Q325.798828125 -114.3310546875 329.05810546875 -111.29150390625Q332.3173828125 -108.251953125 332.3173828125 -103.9306640625Q332.3173828125 -99.609375 329.05810546875 -96.533203125Q325.798828125 -93.45703125 321.1845703125 -93.45703125Z"/></svg>
+</a><nav class="menu"><a href="index.html#how" class="on">Product</a><a href="index.html#try">Try it</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="index.html#benchmark">Benchmark</a><a href="contact.html">Contact</a></nav>
+<div class="right"><a class="gh" href="https://github.com/nancy6547/antei"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a><a class="btn sm ghost" href="contact.html">Book a call</a><a class="btn sm" href="docs.html#install">Get started</a></div></div></header>
+<main>
+<section class="hero"><div class="wrap"><svg class="wm" viewBox="0 -880 1000 1000" aria-hidden="true"><path transform="scale(1 -1)" d="M198 378C180 205 131 66 22 -14C50 -32 101 -74 121 -96C178 -47 222 17 255 95C346 -49 484 -80 670 -80H921C927 -43 946 14 964 43C896 40 730 40 676 40C636 40 598 42 562 46V196H837V308H562V433H776V548H223V433H437V81C378 109 331 157 300 237C310 277 317 320 323 365ZM71 747V496H189V634H807V496H930V747H563V848H435V747Z"/></svg><div class="grid">
+<div class="rv"><div class="eyebrow">安定 · Playwright reliability</div>
+<h1>Flaky tests, <em>found</em> and fixed with proof.</h1>
+<p class="lead">antei finds the code patterns that make Playwright tests flaky, reruns them with retries off, and tells you with real numbers whether a fix worked. Open source. Runs on your machine and in your CI.</p>
+<div class="actions"><a class="btn red" href="#try">Try it in your browser</a><div class="cmd"><span class="p">$</span><span>npx @nancys6549/antei init</span><button data-copy="npx @nancys6549/antei init">copy</button></div></div>
+<div class="meta"><span>Free and MIT licensed</span><span>No account</span><span>Your code stays local</span></div></div>
+<div class="rv"><div class="term"><div class="tb"><i></i><i></i><i></i><b>~/shop · antei</b></div><pre id="term" aria-label="antei demo: scan, verify 18/30, fix, verify 30/30, SUPPORTED"></pre></div></div>
+</div><div class="works rv"><span>Works with</span><b>Playwright</b><b>TypeScript</b><b>JavaScript</b><b>GitHub Actions</b><b>any CI</b><b>Node 18+</b><b>Claude / OpenAI (optional)</b></div></div></section>
 
-<header class="hero">
-<svg class="wm" viewBox="0 -880 1000 1000" aria-hidden="true"><path transform="scale(1 -1)" d="M198 378C180 205 131 66 22 -14C50 -32 101 -74 121 -96C178 -47 222 17 255 95C346 -49 484 -80 670 -80H921C927 -43 946 14 964 43C896 40 730 40 676 40C636 40 598 42 562 46V196H837V308H562V433H776V548H223V433H437V81C378 109 331 157 300 237C310 277 317 320 323 365ZM71 747V496H189V634H807V496H930V747H563V848H435V747Z"/></svg>
-<div class="label">安定 · stability for Playwright tests</div>
-<h1>Stop guessing why your Playwright tests fail.</h1>
-<p class="lead">antei finds the patterns that make tests flaky, makes them fail on demand, and tells you with real numbers whether a fix worked. Open source, runs on your machine.</p>
-<div class="cta">
-<a class="btn" href="#try">Try it in your browser</a>
-<div class="cmd"><span class="p">$</span><span id="c1">npx @nancys6549/antei audit</span><button data-copy="c1">copy</button></div>
-</div>
-<svg class="seal" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><g transform="translate(0 0) rotate(0 128.0 128.0) scale(1.0)"><rect width="256" height="256" rx="22" fill="#C8412C"/><rect x="15" y="15" width="226" height="226" rx="12" fill="none" stroke="#FFFFFF" stroke-width="7"/><path fill="#FFFFFF" transform="translate(81.14 113.57) scale(0.09362 -0.09362)" d="M75 760V523H197V649H801V523H930V760H561V850H433V760ZM54 477V364H269C226 283 183 206 147 147L274 113L292 146C334 132 378 116 421 100C331 57 216 33 76 19C99 -7 133 -61 144 -90C313 -65 450 -26 556 45C658 0 750 -47 811 -88L907 10C844 49 754 92 657 132C711 193 752 269 781 364H947V477H465L524 599L397 625C376 579 352 528 327 477ZM408 364H642C621 287 586 226 536 178C471 203 405 224 345 242Z"/><path fill="#FFFFFF" transform="translate(82.04 213.05) scale(0.09322 -0.09322)" d="M198 378C180 205 131 66 22 -14C50 -32 101 -74 121 -96C178 -47 222 17 255 95C346 -49 484 -80 670 -80H921C927 -43 946 14 964 43C896 40 730 40 676 40C636 40 598 42 562 46V196H837V308H562V433H776V548H223V433H437V81C378 109 331 157 300 237C310 277 317 320 323 365ZM71 747V496H189V634H807V496H930V747H563V848H435V747Z"/></g></svg>
+<section class="line"><div class="wrap pain">
+<div class="rv"><div class="eyebrow">The problem</div><h2>“Just rerun it” is how real bugs ship.</h2>
+<p class="sub" style="margin-bottom:0">A flaky test passes on one run and fails on the next with nothing changed. Teams add retries, the suite turns green, and nobody knows anymore which failures are real.</p></div>
+<div class="rv card"><div class="runlab"><span class="mono">orders.spec.ts · 30 runs · retries 0</span><span class="mono" style="color:var(--shu)">18/30</span></div><div class="runs"><i></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i class="x"></i><i class="x"></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i></i><i class="x"></i><i></i><i class="x"></i><i></i><i></i></div>
+<ul><li><span class="x">01</span><div><b>Retries hide it</b>With retries on, a test like this looks green almost every time.</div></li><li><span class="x">02</span><div><b>Guesses don't settle it</b>“I added a wait, looks fine now” passes review with nothing measured.</div></li><li><span class="x">03</span><div><b>CI pays for it</b>Every rerun burns minutes and blocks merges.</div></li></ul></div>
+</div></section>
 
-</header>
+<section class="line" id="how"><div class="wrap">
+<div class="center rv"><div class="eyebrow">How it works</div><h2>Find it. Break it. Prove the fix.</h2><p class="sub">A code scan is a lead. antei turns it into evidence from real runs, under the same conditions before and after.</p></div>
+<div class="grid3">
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div><div class="n">01 · FIND</div><h3>Scan the suite in under a second</h3><p>Missed awaits, fixed sleeps, assertions that read the page once, brittle locators and retries that mask flakes, each with the exact line and a suggested fix.</p><code class="k">antei audit</code><code class="k">antei scan</code></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><div class="n">02 · BREAK</div><h3>Reproduce the failure</h3><p>Rerun specs with retries off, delay API calls, or release responses in different orders to find the one that breaks the test. race mode writes a repro test that fails every time.</p><code class="k">antei verify</code><code class="k">antei race</code></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div><div class="n">03 · PROVE</div><h3>Verify the fix with numbers</h3><p>Safe automatic fixes, or AI-suggested ones with unsafe changes rejected. Then matched before/after runs and a verdict: SUPPORTED, INCONCLUSIVE or REJECTED.</p><code class="k">antei fix</code><code class="k">antei compare</code><code class="k">antei prove</code></div>
+</div></div></section>
 
-<section id="try">
-<div class="label">Try it · nothing leaves your browser</div>
-<h2>Paste a Playwright test</h2>
-<p class="sub">This is antei's real scanner (v0.4.9), running locally in this page. Paste a spec, or open your own <code>.spec.ts</code> files. The code never leaves your computer.</p>
-<div class="pg">
-<div class="card">
-<div class="bar"><span class="chip on" data-s="0">flaky checkout</span><span class="chip" data-s="1">dashboard</span><span class="chip" data-s="2">already good</span><span class="sp"></span><label class="chip" for="file">open files…</label><input id="file" type="file" accept=".ts,.js,.tsx,.mjs" multiple hidden></div>
+<section class="line" id="try"><div class="wrap">
+<div class="rv"><div class="eyebrow">Try it · nothing leaves your browser</div><h2>Paste a Playwright test.</h2><p class="sub">This is antei's real scanner (v0.4.9), running in this page. Paste a spec or open your own files. Your code is never uploaded.</p></div>
+<div class="pg rv">
+<div class="pane"><div class="bar"><span class="chip on" data-s="0">flaky checkout</span><span class="chip" data-s="1">dashboard</span><span class="chip" data-s="2">already good</span><span class="sp"></span><label class="chip" for="file">Open files…</label><input id="file" type="file" accept=".ts,.js,.tsx,.mjs" multiple hidden></div>
 <textarea id="code" spellcheck="false" aria-label="Playwright test code"></textarea>
-<div class="run"><button class="btn" id="scan">Scan</button><small id="status">Scanner loads on first scan (~1 MB).</small></div>
+<div class="run"><button class="btn red" id="scan">Scan</button><small id="status">The scanner loads on first scan (about 1 MB). Ctrl+Enter also scans.</small></div></div>
+<div class="pane"><div class="res" id="out"><p class="empty">Findings, suggested fixes and a safe automatic diff show up here.</p></div></div>
 </div>
-<div class="card"><div class="res" id="out"><p class="empty">Findings and a safe fix preview show up here.</p></div></div>
-</div>
-</section>
+<script type="application/json" id="samples">["import { test, expect } from \"@playwright/test\";\n\ntest(\"checkout shows the order total\", async ({ page }) => {\n  await page.goto(\"/cart\");\n  page.click(\"#checkout\");\n  await page.waitForTimeout(3000);\n  const total = await page.locator(\".total\").textContent();\n  expect(total).toBe(\"$42.00\");\n});", "import { test, expect } from \"@playwright/test\";\n\ntest(\"dashboard loads widgets\", async ({ page }) => {\n  await page.goto(\"/dashboard\", { waitUntil: \"networkidle\" });\n  await page.locator(\"div > div:nth-child(3) > span\").click({ force: true });\n  expect(await page.getByRole(\"dialog\").isVisible()).toBe(true);\n  const rows = await page.locator(\"table tr\").count();\n  expect(rows).toBeGreaterThan(5);\n});", "import { test, expect } from \"@playwright/test\";\n\ntest(\"settings saves\", async ({ page }) => {\n  await page.goto(\"/settings\");\n  await page.getByRole(\"button\", { name: \"Save\" }).click();\n  await expect(page.getByText(\"Saved\")).toBeVisible();\n  await expect(page.getByRole(\"row\")).toHaveCount(3);\n});"]</script>
+</div></section>
 
-<section id="how">
-<div class="label">How it works</div>
-<h2>Find it. Break it. Prove the fix.</h2>
-<p class="sub">A static scan is a guess. antei's other commands turn the guess into evidence from real runs.</p>
-<div class="steps">
-<div class="step"><div class="n">01 · find</div><h3>Scan the suite</h3><p>Sub-second code scan for missed awaits, fixed sleeps, assertions that read the page once, brittle locators and retries that hide flakes.</p><code>antei audit</code> <code>antei scan tests/</code></div>
-<div class="step"><div class="n">02 · break</div><h3>Make it fail on demand</h3><p>Hold API calls for random delays, or replay responses in every order, until the flaky test fails. You get the exact order that breaks it.</p><code>antei verify spec --stress</code> <code>antei race spec</code></div>
-<div class="step"><div class="n">03 · prove</div><h3>Verify the fix</h3><p>Safe automatic fixes, or AI-suggested ones with unsafe changes rejected. Then before/after runs with retries off and a clear verdict.</p><code>antei fix spec</code> <code>antei compare main</code> <code>antei proof spec</code></div>
-</div>
-</section>
+<section class="line"><div class="wrap">
+<div class="center rv"><div class="eyebrow">Everything in the CLI</div><h2>Built for the whole flaky-test workflow.</h2><p class="sub">One npm package. No account, no dashboard to sign up for, no code sent anywhere.</p></div>
+<div class="grid3">
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M6 8.5v7M8.5 6c5 0 7 2 7.3 3.6"/></svg></div><h3>Compare two revisions</h3><p>Run the same specs on main and on your branch in a temporary worktree, with the same runs and workers, and get a per-test verdict with an HTML report for the PR.</p></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 7h11M4 12h16M4 17h8"/><circle cx="18" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></div><h3>Response-order races</h3><p>Finds the exact order that breaks a test, like “fails when /api/cart arrives before /api/user”, and writes a repro test.</p></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div><h3>Shadow mode</h3><p>Fakes risky requests (checkout, payment, delete, send) so tests can run against real staging with nothing real happening.</p></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></div><h3>Record and replay</h3><p>Saves API responses next to the spec with tokens, cookies, emails and card numbers scrubbed, so third-party APIs can't fail a test.</p></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div><h3>Reliability history</h3><p>Record every run locally and see pass rates with ranges over time, which failures keep coming back, and how long runs take.</p></div>
+<div class="card rv"><div class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div><h3>PR checks and quarantine</h3><p>Flag risky lines only where a branch added them, park flaky tests with an owner and an end date, and fail CI when a proof goes stale.</p></div>
+</div></div></section>
 
-<section>
-<div class="label">Measured, not claimed</div>
-<h2>How well does the scan work?</h2>
-<p class="sub">Scored against real flaky-test fixes that maintainers merged in open-source Playwright projects.</p>
-<div class="nums">
-<div class="num"><b>25/26</b><span>pattern fixes found on 4 repos antei had never seen (rules frozen and published before the test)</span></div>
-<div class="num"><b>349</b><span>real flaky-test fix commits in the development benchmark</span></div>
-<div class="num"><b>8%</b><span>of all flaky fixes in those repos are this kind. The rest come from the app, data or CI, which a code scan can't see</span></div>
-</div>
-<p class="honest">That last number is why antei doesn't stop at the scan: <code>verify</code>, <code>race</code> and <code>compare</code> measure real runs, so they work on flakes the scan can't see. Methods and raw data: <a href="https://github.com/nancy6547/antei/blob/main/docs/benchmark-fresh.md">docs/benchmark-fresh.md</a>.</p>
-</section>
+<section class="line" id="cost"><div class="wrap">
+<div class="center rv"><div class="eyebrow">What flaky tests cost you</div><h2>Put a number on it.</h2><p class="sub">Move the sliders to match your team. The math uses only your inputs.</p></div>
+<div class="calc rv" id="calc"><div class="in">
+<div class="field"><label>Flaky failures per week <b id="o-fails"></b></label><input id="c-fails" type="range" min="1" max="100" value="15"></div>
+<div class="field"><label>Engineer time lost per failure <b id="o-eng"></b></label><input id="c-eng" type="range" min="5" max="90" step="5" value="20"></div>
+<div class="field"><label>CI time per rerun <b id="o-ci"></b></label><input id="c-ci" type="range" min="2" max="60" value="15"></div>
+<div class="field"><label>Engineer cost per hour <b id="o-rate"></b></label><input id="c-rate" type="range" min="10" max="200" step="5" value="60"></div>
+<div class="field" style="margin:0"><label>CI cost per minute <b id="o-cpm"></b></label><input id="c-cpm" type="range" min="2" max="64" value="8"></div>
+</div><div class="outp"><div class="eyebrow" style="margin-bottom:12px">Every month you lose</div><div class="big" id="r-cost">$0</div>
+<div style="margin-top:22px"><div class="row"><span>Engineer hours</span><b id="r-hours"></b></div><div class="row"><span>CI minutes on reruns</span><b id="r-ci"></b></div><div class="row"><span>Per year</span><b id="r-year"></b></div></div>
+<p class="fine">antei won't remove all of it: many flakes come from the app or CI. What it does is show which ones come from test code, and prove whether each fix worked.</p>
+<div class="actions" style="margin-top:18px"><a class="btn red" href="contact.html?topic=free">Get a free first look</a></div></div></div>
+</div></section>
 
-<section id="pilot">
-<div class="label">For teams</div>
-<h2>Reliability pilot</h2>
-<div class="pilot">
-<ul>
-<li><b>Free first look.</b> A one-page review of your Playwright suite: riskiest files and the fixes to start with. No tests run.</li>
-<li><b>Investigation.</b> Each flaky test gets a cause marked confirmed (reproduced) or suspected.</li>
-<li><b>Self-checked fixes.</b> One small PR per fix. Unsafe fixes (deleted assertions, sleeps, retries, skips) are rejected before you see them.</li>
-<li><b>Matched before/after.</b> Same runs, workers and conditions, with a verdict and the numbers behind it.</li>
-</ul>
-<div class="price"><div class="label">Up to 10 tests · 14 days</div><p><b>$400</b></p><p>You pay only if at least one fix reaches a SUPPORTED verdict. No promise that every flake is fixable: many come from the app or CI.</p><a class="btn" href="mailto:singhnancy2004@gmail.com?subject=antei%20first%20look">Ask for a free first look</a></div>
-</div>
-</section>
+<section class="line" id="compare"><div class="wrap">
+<div class="rv"><div class="eyebrow">antei vs flaky-test dashboards</div><h2>Dashboards tell you it's flaky.<br>antei tells you why, and proves the fix.</h2><p class="sub">Typical Playwright flaky-test tools are cloud dashboards. They're useful for trends across a big suite. antei works at the other end: the single test you need to fix today.</p></div>
+<table class="vs rv"><thead><tr><th></th><th class="us">antei</th><th>Typical flaky-test dashboard</th></tr></thead><tbody>
+<tr><td>Where your data goes</td><td class="us">Stays on your machine and in your CI</td><td class="them">Test results uploaded to the vendor's cloud</td></tr>
+<tr><td>How it's billed</td><td class="us">Free and open source. Paid pilot only if a fix works</td><td class="them">Per test result, execution, seat or committer, monthly</td></tr>
+<tr><td>Finds a likely cause in the code</td><td class="us">Yes, the exact line, with a suggested fix</td><td class="them">Usually failure grouping and history</td></tr>
+<tr><td>Reproduces the failure</td><td class="us">Reruns with retries off, API delays, response-order races</td><td class="them">Relies on failures that happen in CI</td></tr>
+<tr><td>Proves a fix worked</td><td class="us">Matched before/after runs with a verdict and a p-value</td><td class="them">Watch the flake rate over the following weeks</td></tr>
+<tr><td>Setup</td><td class="us"><code>npx @nancys6549/antei init</code></td><td class="them">Account, reporter config, API key</td></tr>
+</tbody></table>
+<p class="fine">Based on the public pricing and product pages of leading Playwright flaky-test tools, read on 1 January 2027. Many teams use both: a dashboard to see trends, and antei to fix and verify.</p>
+</div></section>
 
-<footer><div><a href="https://github.com/nancy6547/antei">GitHub</a><a href="https://www.npmjs.com/package/@nancys6549/antei">npm</a><a href="https://x.com/Nancysingh251">X</a></div><div>antei 安定 · MIT licensed · built by Nancy Singh</div></footer>
+<section class="line" id="benchmark"><div class="wrap">
+<div class="rv"><div class="eyebrow">Measured, not claimed</div><h2>Scored against fixes real teams merged.</h2><p class="sub">We collected flaky-test fixes from open-source Playwright projects and checked whether antei flags the lines maintainers actually changed.</p></div>
+<div class="stats rv">
+<div class="stat"><b>25/26</b><span>pattern fixes found in 4 repos antei had never seen. Rules frozen and published before the test.</span></div>
+<div class="stat"><b>39/44</b><span>on the held-out benchmark (38/44 before tuning)</span></div>
+<div class="stat"><b>349</b><span>real flaky-test fix commits in the development set</span></div>
+<div class="stat"><b>8%</b><span>of all flaky fixes in those 4 repos were this kind of test-code pattern</span></div>
 </div>
+<p class="fine">That last number matters: most flakes come from the app, test data or CI, which no code scan can see. That's why antei's <code>verify</code>, <code>race</code> and <code>compare</code> measure real runs instead of trusting the scan. Full method and raw data: <a href="https://github.com/nancy6547/antei/blob/main/docs/benchmark-fresh.md">benchmark-fresh.md</a>.</p>
+</div></section>
 
-<script>
-const SAMPLES = ["import { test, expect } from \"@playwright/test\";\n\ntest(\"checkout shows the order total\", async ({ page }) => {\n  await page.goto(\"/cart\");\n  page.click(\"#checkout\");\n  await page.waitForTimeout(3000);\n  const total = await page.locator(\".total\").textContent();\n  expect(total).toBe(\"$42.00\");\n});", "import { test, expect } from \"@playwright/test\";\n\ntest(\"dashboard loads widgets\", async ({ page }) => {\n  await page.goto(\"/dashboard\", { waitUntil: \"networkidle\" });\n  await page.locator(\"div > div:nth-child(3) > span\").click({ force: true });\n  expect(await page.getByRole(\"dialog\").isVisible()).toBe(true);\n  const rows = await page.locator(\"table tr\").count();\n  expect(rows).toBeGreaterThan(5);\n});", "import { test, expect } from \"@playwright/test\";\n\ntest(\"settings saves\", async ({ page }) => {\n  await page.goto(\"/settings\");\n  await page.getByRole(\"button\", { name: \"Save\" }).click();\n  await expect(page.getByText(\"Saved\")).toBeVisible();\n  await expect(page.getByRole(\"row\")).toHaveCount(3);\n});"];
-const $ = (id) => document.getElementById(id);
-const code = $("code"), out = $("out"), status = $("status");
-code.value = SAMPLES[0];
-document.querySelectorAll(".chip[data-s]").forEach((c) => c.onclick = () => {
-  document.querySelectorAll(".chip[data-s]").forEach((x) => x.classList.remove("on")); c.classList.add("on");
-  code.value = SAMPLES[+c.dataset.s]; files = null; scan();
-});
-document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = () => { navigator.clipboard.writeText($(b.dataset.copy).textContent); b.textContent = "copied"; setTimeout(() => b.textContent = "copy", 1200); });
-let loading = null;
-function load() {
-  if (window.antei) return Promise.resolve();
-  if (!loading) loading = new Promise((ok, bad) => { const s = document.createElement("script"); s.src = "antei-browser.js"; s.onload = ok; s.onerror = () => bad(new Error("couldn't load the scanner")); document.head.appendChild(s); });
-  return loading;
-}
-const esc = (s) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-let files = null;
-$("file").onchange = async (e) => {
-  files = await Promise.all([...e.target.files].slice(0, 50).map(async (f) => ({ name: f.name, text: await f.text() })));
-  if (files.length) { code.value = files[0].text; document.querySelectorAll(".chip[data-s]").forEach((x) => x.classList.remove("on")); }
-  scan();
-};
-function renderOne(name, src) {
-  const a = window.antei, fs = a.scanSource(src, name);
-  if (!fs.length) return { html: `<p class="good">No known flaky patterns in ${esc(name)}.</p>`, n: 0, risk: 0 };
-  let h = "";
-  for (const f of fs) {
-    const r = a.RULES[f.rule] || { title: f.rule, severity: f.severity };
-    const sug = a.suggestionFor(f, src);
-    h += `<div class="f ${r.severity}"><span class="t">${esc(r.title)}</span><span class="ln">${esc(name)}:${f.line}</span><div class="m">${esc(f.message)}</div>${sug ? `<pre>${esc(sug)}</pre>` : ""}</div>`;
-  }
-  const fx = a.fixSource(src, name);
-  if (fx.fixed !== src) {
-    const d = a.unifiedDiff(src, fx.fixed, name).split("\n").map((l) => `<span class="${l.startsWith("+") && !l.startsWith("+++") ? "a" : l.startsWith("-") && !l.startsWith("---") ? "d" : l.startsWith("@@") ? "h" : ""}">${esc(l)}</span>`).join("\n");
-    h += `<div class="diff"><b>Safe automatic fix</b> <span class="ln">antei fix ${esc(name)}</span><pre>${d}</pre></div>`;
-  }
-  return { html: h, n: fs.length, risk: a.riskScore(fs) };
-}
-async function scan() {
-  status.textContent = "loading scanner…";
-  try { await load(); } catch (e) { status.textContent = e.message; return; }
-  const t0 = performance.now();
-  const list = files && files.length ? files.map((f, i) => i === 0 ? { name: f.name, text: code.value } : f) : [{ name: "example.spec.ts", text: code.value }];
-  let html = "", total = 0, worst = 0;
-  for (const f of list) { try { const r = renderOne(f.name, f.text); total += r.n; worst = Math.max(worst, r.risk); html += (list.length > 1 ? `<h3 style="margin:18px 0 8px;font-size:15px">${esc(f.name)}</h3>` : "") + r.html; } catch (e) { html += `<p class="empty">${esc(f.name)}: couldn't parse (${esc(String(e.message || e))})</p>`; } }
-  const ms = Math.round(performance.now() - t0);
-  out.innerHTML = `<div class="score"><b>${total}</b><span>finding${total === 1 ? "" : "s"}${list.length > 1 ? ` in ${list.length} files` : ""} · risk ${worst}/100 · ${ms} ms</span></div>` + html +
-    `<p class="note">A finding is a likely cause, not proof. To confirm it on real runs: <code>npx @nancys6549/antei verify &lt;spec&gt; --stress</code></p>`;
-  status.textContent = `antei v${window.antei.version} · scanned locally`;
-}
-$("scan").onclick = scan;
-code.addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") scan(); });
-</script>
-</body>
-</html>
+<section class="line"><div class="wrap">
+<div class="center rv"><div class="eyebrow">Pricing</div><h2>Free to use. Help when you want it.</h2><p class="sub">The CLI is open source and free. Teams who want a flaky suite handled for them can start with a paid pilot.</p></div>
+<div class="grid2 rv" style="max-width:860px;margin:0 auto">
+<div class="card"><div class="n">OPEN SOURCE</div><h3 style="font-size:32px;margin:10px 0 4px">Free</h3><p>Every command, for any team. MIT licensed.</p><p style="margin-top:20px"><a class="btn ghost" href="docs.html#install">Install</a></p></div>
+<div class="card" style="border-color:var(--shu)"><div class="n">RELIABILITY PILOT</div><h3 style="font-size:32px;margin:10px 0 4px">$400</h3><p>Up to 10 flaky tests fixed and verified in 14 days. You pay only if a fix works.</p><p style="margin-top:20px"><a class="btn red" href="pricing.html">See what's included</a></p></div>
+</div></div></section>
+
+<section class="line"><div class="wrap faq">
+<div class="rv"><div class="eyebrow">FAQ</div><h2>Questions</h2></div>
+<details><summary>Does antei send my code anywhere?</summary><p>No. The CLI runs on your machine or in your CI, and the scanner on this page runs in your browser. The only optional exception is <code>antei fix --ai</code>, which sends the failing test to the AI provider whose key you supply.</p></details>
+<details><summary>How is this different from Playwright's retries or a flaky-test dashboard?</summary><p>Retries hide flakes, and dashboards tell you a test is flaky. antei points to a likely cause and the exact line, tries to reproduce the failure, and measures whether your fix changed anything, with the same runs and workers before and after.</p></details>
+<details><summary>Will it fix every flaky test?</summary><p>No. Many flakes come from the app, the data or CI, not the test code. antei says so instead of guessing: a fix that can't be shown to help is reported as INCONCLUSIVE or REJECTED.</p></details>
+<details><summary>What does SUPPORTED mean?</summary><p>The before/after difference is very unlikely to be chance (p &lt; 0.05), and antei gives an upper bound on the remaining failure rate. 0 failures in 30 runs means the rate is likely below 10%, not zero.</p></details>
+<details><summary>Can we use antei and a flaky-test dashboard together?</summary><p>Yes. A dashboard shows which tests flake most across your CI. Point antei at those tests to find the cause, fix them and prove the fix.</p></details>
+<details><summary>What do I need?</summary><p>Node 18+ and a project using @playwright/test. Run <code>npx @nancys6549/antei init</code> in the project folder.</p></details>
+</div></section>
+
+<section><div class="wrap"><div class="cta rv"><svg class="wm" viewBox="0 -880 1000 1000" aria-hidden="true"><path transform="scale(1 -1)" d="M75 760V523H197V649H801V523H930V760H561V850H433V760ZM54 477V364H269C226 283 183 206 147 147L274 113L292 146C334 132 378 116 421 100C331 57 216 33 76 19C99 -7 133 -61 144 -90C313 -65 450 -26 556 45C658 0 750 -47 811 -88L907 10C844 49 754 92 657 132C711 193 752 269 781 364H947V477H465L524 599L397 625C376 579 352 528 327 477ZM408 364H642C621 287 586 226 536 178C471 203 405 224 345 242Z"/></svg><svg class="seal" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256"><g transform="translate(0 0) rotate(0 128.0 128.0) scale(1.0)"><rect width="256" height="256" rx="22" fill="#C8412C"/><rect x="15" y="15" width="226" height="226" rx="12" fill="none" stroke="#FFFFFF" stroke-width="7"/><path fill="#FFFFFF" transform="translate(81.14 113.57) scale(0.09362 -0.09362)" d="M75 760V523H197V649H801V523H930V760H561V850H433V760ZM54 477V364H269C226 283 183 206 147 147L274 113L292 146C334 132 378 116 421 100C331 57 216 33 76 19C99 -7 133 -61 144 -90C313 -65 450 -26 556 45C658 0 750 -47 811 -88L907 10C844 49 754 92 657 132C711 193 752 269 781 364H947V477H465L524 599L397 625C376 579 352 528 327 477ZM408 364H642C621 287 586 226 536 178C471 203 405 224 345 242Z"/><path fill="#FFFFFF" transform="translate(82.04 213.05) scale(0.09322 -0.09322)" d="M198 378C180 205 131 66 22 -14C50 -32 101 -74 121 -96C178 -47 222 17 255 95C346 -49 484 -80 670 -80H921C927 -43 946 14 964 43C896 40 730 40 676 40C636 40 598 42 562 46V196H837V308H562V433H776V548H223V433H437V81C378 109 331 157 300 237C310 277 317 320 323 365ZM71 747V496H189V634H807V496H930V747H563V848H435V747Z"/></g></svg>
+<h2>Find out what's flaky in your suite.</h2><p class="sub" style="margin:0 auto 30px">Run it yourself in one command, or send us your repo for a free one-page first look.</p>
+<div class="actions" style="justify-content:center"><div class="cmd"><span class="p">$</span><span>npx @nancys6549/antei audit</span><button data-copy="npx @nancys6549/antei audit">copy</button></div><a class="btn red" href="contact.html?topic=free">Get a free first look</a></div></div></div></section>
+</main><footer><div class="wrap"><div class="cols">
+<div><svg class="logo" role="img" aria-label="antei" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 256" width="657" height="256"><path fill="#FFFFFF" fill-rule="evenodd" d="M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z"/><rect x="183" y="50" width="34" height="156" fill="#FFFFFF"/><rect x="92" y="120" width="56" height="16" rx="8" fill="#E0533C"/><path fill="#FFFFFF" transform="translate(296 188) scale(1.0)" d="M32.958984375 1.6845703125Q25.1953125 1.6845703125 18.9697265625 -1.13525390625Q12.744140625 -3.955078125 9.1552734375 -9.4482421875Q5.56640625 -14.94140625 5.56640625 -22.998046875Q5.56640625 -29.9560546875 8.16650390625 -34.4970703125Q10.7666015625 -39.0380859375 15.19775390625 -41.748046875Q19.62890625 -44.4580078125 25.1953125 -45.849609375Q30.76171875 -47.2412109375 36.767578125 -47.8271484375Q43.8720703125 -48.6328125 48.33984375 -49.21875Q52.8076171875 -49.8046875 54.89501953125 -51.123046875Q56.982421875 -52.44140625 56.982421875 -55.224609375V-55.5908203125Q56.982421875 -59.619140625 55.37109375 -62.43896484375Q53.759765625 -65.2587890625 50.57373046875 -66.76025390625Q47.3876953125 -68.26171875 42.7001953125 -68.26171875Q37.939453125 -68.26171875 34.46044921875 -66.796875Q30.9814453125 -65.33203125 28.7841796875 -62.98828125Q26.5869140625 -60.64453125 25.5615234375 -57.9345703125L7.91015625 -61.5234375Q10.3271484375 -68.7744140625 15.380859375 -73.49853515625Q20.4345703125 -78.22265625 27.42919921875 -80.56640625Q34.423828125 -82.91015625 42.626953125 -82.91015625Q48.4130859375 -82.91015625 54.30908203125 -81.55517578125Q60.205078125 -80.2001953125 65.1123046875 -76.9775390625Q70.01953125 -73.7548828125 73.0224609375 -68.3349609375Q76.025390625 -62.9150390625 76.025390625 -54.7119140625V0.0H57.7880859375V-11.279296875H57.0556640625Q55.224609375 -7.8369140625 52.03857421875 -4.87060546875Q48.8525390625 -1.904296875 44.12841796875 -0.10986328125Q39.404296875 1.6845703125 32.958984375 1.6845703125ZM37.8662109375 -12.451171875Q43.798828125 -12.451171875 48.08349609375 -14.794921875Q52.3681640625 -17.138671875 54.74853515625 -20.98388671875Q57.12890625 -24.8291015625 57.12890625 -29.3701171875V-39.0380859375Q56.1767578125 -38.3056640625 53.94287109375 -37.646484375Q51.708984375 -36.9873046875 48.96240234375 -36.474609375Q46.2158203125 -35.9619140625 43.54248046875 -35.595703125Q40.869140625 -35.2294921875 39.0380859375 -35.009765625Q34.7900390625 -34.423828125 31.34765625 -33.10546875Q27.9052734375 -31.787109375 25.96435546875 -29.40673828125Q24.0234375 -27.0263671875 24.0234375 -23.2177734375Q24.0234375 -19.7021484375 25.81787109375 -17.32177734375Q27.6123046875 -14.94140625 30.72509765625 -13.6962890625Q33.837890625 -12.451171875 37.8662109375 -12.451171875Z M110.783203125 -47.9736328125V0.0H91.740234375V-81.884765625H109.7578125L110.05078125 -61.669921875H108.5126953125Q111.955078125 -72.2900390625 118.6201171875 -77.60009765625Q125.28515625 -82.91015625 135.3193359375 -82.91015625Q143.7421875 -82.91015625 150.041015625 -79.3212890625Q156.33984375 -75.732421875 159.81884765625 -68.84765625Q163.2978515625 -61.962890625 163.2978515625 -52.0751953125V0.0H144.2548828125V-49.1455078125Q144.2548828125 -57.3486328125 140.0068359375 -62.0361328125Q135.7587890625 -66.7236328125 128.2880859375 -66.7236328125Q123.234375 -66.7236328125 119.279296875 -64.5263671875Q115.32421875 -62.3291015625 113.0537109375 -58.11767578125Q110.783203125 -53.90625 110.783203125 -47.9736328125Z M216.87890625 -81.884765625V-66.943359375H170.3701171875V-81.884765625ZM182.015625 -101.3671875H201.05859375V-23.0712890625Q201.05859375 -18.603515625 202.962890625 -16.51611328125Q204.8671875 -14.4287109375 209.1884765625 -14.4287109375Q210.5068359375 -14.4287109375 212.66748046875 -14.75830078125Q214.828125 -15.087890625 216.146484375 -15.380859375L219.1494140625 -0.6591796875Q216.0 0.29296875 212.7041015625 0.69580078125Q209.408203125 1.0986328125 206.4052734375 1.0986328125Q194.61328125 1.0986328125 188.314453125 -4.7607421875Q182.015625 -10.6201171875 182.015625 -21.4599609375Z M263.6484375 1.6845703125Q251.2705078125 1.6845703125 242.37158203125 -3.515625Q233.47265625 -8.7158203125 228.67529296875 -18.1640625Q223.8779296875 -27.6123046875 223.8779296875 -40.4296875Q223.8779296875 -53.1005859375 228.60205078125 -62.6220703125Q233.326171875 -72.1435546875 242.00537109375 -77.52685546875Q250.6845703125 -82.91015625 262.4033203125 -82.91015625Q269.8740234375 -82.91015625 276.64892578125 -80.4931640625Q283.423828125 -78.076171875 288.66064453125 -73.0224609375Q293.8974609375 -67.96875 296.86376953125 -60.16845703125Q299.830078125 -52.3681640625 299.830078125 -41.6015625V-35.595703125H232.88671875V-48.5595703125H290.3818359375L281.4462890625 -44.7509765625Q281.4462890625 -51.6357421875 279.322265625 -56.87255859375Q277.1982421875 -62.109375 272.98681640625 -65.0390625Q268.775390625 -67.96875 262.4765625 -67.96875Q256.177734375 -67.96875 251.783203125 -65.00244140625Q247.388671875 -62.0361328125 245.08154296875 -57.09228515625Q242.7744140625 -52.1484375 242.7744140625 -46.0693359375V-37.1337890625Q242.7744140625 -29.3701171875 245.4111328125 -24.0234375Q248.0478515625 -18.6767578125 252.80859375 -15.966796875Q257.5693359375 -13.2568359375 263.8681640625 -13.2568359375Q268.04296875 -13.2568359375 271.44873046875 -14.46533203125Q274.8544921875 -15.673828125 277.3447265625 -18.05419921875Q279.8349609375 -20.4345703125 281.080078125 -23.876953125L298.5849609375 -20.2880859375Q296.607421875 -13.6962890625 291.8466796875 -8.75244140625Q287.0859375 -3.80859375 279.94482421875 -1.06201171875Q272.8037109375 1.6845703125 263.6484375 1.6845703125Z M311.6630859375 0.0V-81.884765625H330.7060546875V0.0ZM321.1845703125 -93.45703125Q316.6435546875 -93.45703125 313.38427734375 -96.533203125Q310.125 -99.609375 310.125 -103.857421875Q310.125 -108.251953125 313.38427734375 -111.29150390625Q316.6435546875 -114.3310546875 321.1845703125 -114.3310546875Q325.798828125 -114.3310546875 329.05810546875 -111.29150390625Q332.3173828125 -108.251953125 332.3173828125 -103.9306640625Q332.3173828125 -99.609375 329.05810546875 -96.533203125Q325.798828125 -93.45703125 321.1845703125 -93.45703125Z"/></svg>
+<p class="tiny">Open-source Playwright reliability. Find likely flaky tests, reproduce them, and verify fixes with evidence.</p></div>
+<div><h4>Product</h4><a href="index.html#how">How it works</a><a href="index.html#try">Try it online</a><a href="index.html#benchmark">Benchmark</a><a href="pricing.html">Pricing</a></div>
+<div><h4>Developers</h4><a href="docs.html">Docs</a><a href="docs.html#commands">Commands</a><a href="docs.html#ci">GitHub Actions</a><a href="https://www.npmjs.com/package/@nancys6549/antei">npm</a></div>
+<div><h4>Company</h4><a href="contact.html">Contact</a><a href="contact.html#book">Book a call</a><a href="mailto:officialanteiai@gmail.com">officialanteiai@gmail.com</a><a href="https://github.com/nancy6547/antei">GitHub</a></div>
+</div><div class="base"><span>安定 · antei means “stability”</span><span>MIT licensed · © 2027 antei</span></div></div></footer>
+<script src="site.js" defer></script></body></html>
