@@ -21,7 +21,11 @@
   async function gh(url) {
     const r = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });
     if (r.status === 404) throw new Error("That repo doesn't exist or isn't public.");
-    if (r.status === 403 || r.status === 429) throw new Error("GitHub allows about 60 anonymous lookups an hour per network, and yours has used them up. Try again later, or scan locally with: npx @nancys6549/antei scan");
+    if (r.status === 403 || r.status === 429) {
+      const reset = Number(r.headers.get("x-ratelimit-reset")) * 1000;
+      const mins = reset ? Math.max(1, Math.ceil((reset - Date.now()) / 60000)) : null;
+      throw new Error(`GitHub allows about 60 anonymous lookups an hour per network, and yours has used them up${mins ? `. It resets in about ${mins} minute${mins === 1 ? "" : "s"}` : ""}. Repos you already scanned still work for an hour, or scan locally right now with: npx @nancys6549/antei audit`);
+    }
     if (!r.ok) throw new Error(`GitHub answered ${r.status}.`);
     return r.json();
   }
