@@ -9,7 +9,7 @@
 .x-scan{position:relative;z-index:2;display:flex;align-items:center;gap:0;max-width:560px;margin:30px auto 0;padding:6px;background:rgba(14,14,17,.82);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);border-radius:14px;box-shadow:0 0 0 1px rgba(224,83,60,0),0 20px 60px -20px rgba(0,0,0,.8);transition:border-color .2s,box-shadow .2s}
 .x-scan:focus-within{border-color:rgba(224,83,60,.55);box-shadow:0 0 0 4px rgba(224,83,60,.12),0 20px 60px -20px rgba(0,0,0,.8)}
 .x-scan .gh-ico{padding-left:12px;color:#6E6A64;font:14px "JetBrains Mono",ui-monospace,monospace;white-space:nowrap}
-.x-scan input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#F5F3EE;font:15px "JetBrains Mono",ui-monospace,monospace;padding:12px 6px}
+.x-scan input::placeholder{color:#5E5A55}.x-scan input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#F5F3EE;font:15px "JetBrains Mono",ui-monospace,monospace;padding:12px 6px}
 .x-scan button{border:0;border-radius:10px;background:#F5F3EE;color:#0B0B0E;font-weight:600;font-size:14.5px;padding:12px 18px;cursor:pointer;transition:transform .15s,background .15s}
 .x-scan button:hover{background:#fff;transform:translateY(-1px)}
 .x-sub{position:relative;z-index:2;margin-top:14px;color:#7D7973;font-size:13.5px}.x-sub a{color:#C9C5BE;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.25)}
@@ -111,6 +111,91 @@ body.home{background:#08080A}
 .d1{transition-delay:.08s}.d2{transition-delay:.16s}.d3{transition-delay:.24s}.d4{transition-delay:.32s}.d5{transition-delay:.4s}
 @media(prefers-reduced-motion:reduce){.fx{opacity:1;transform:none;filter:none;transition:none}.frame{transform:none!important}.frame .sheen{display:none}.runs2 .sq i,.bar2 .t span{opacity:1;transform:none;transition:none}}
 @media(max-width:700px){.x-h1 br.d{display:none}.x-hero{padding-top:90px}.frame{transform:none}.frame-wrap{margin-top:50px;padding:0 14px}.x-sec{padding:90px 0}.cell{min-height:0;padding:24px}.repo{font-size:16px}}
+</style><style>
+/* upstream cards */
+.up-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px}
+.up-card{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:16px;background:#0E0E11;border:1px solid rgba(255,255,255,.07);color:inherit;text-decoration:none;overflow:hidden;transition:border-color .3s,transform .3s}
+.up-card:hover{border-color:rgba(224,83,60,.45);transform:translateY(-3px)}
+.up-top{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.up-org{font:12px "JetBrains Mono",ui-monospace,monospace;color:#8F8B84;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-tag{flex:none;font-size:11px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:#C9C5BE}.up-tag.m{background:rgba(123,196,127,.12);color:#A7D8A9}
+.up-n{font-size:44px;letter-spacing:-.03em;line-height:1;margin-top:6px}
+.up-card p{margin:0;color:#9A968F;font-size:14px;line-height:1.55}.up-card code{font-size:12.5px;color:#E9E5DF}
+.up-list{margin-top:auto;padding-top:10px;font:11.5px "JetBrains Mono",ui-monospace,monospace;color:#6E6A64}
+@media(max-width:980px){.up-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.up-grid{grid-template-columns:1fr}}
+/* cursor spotlight on cards */
+.cell,.up-card,.sc-card{--mx:50%;--my:50%}
+.cell::after,.up-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx) var(--my),rgba(224,83,60,.10),transparent 45%)}
+.cell:hover::after,.up-card:hover::after{opacity:1}
+/* repo strip shimmer */
+.repo{position:relative;overflow:hidden}
+.repo::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.08) 50%,transparent 70%);transform:translateX(-120%);animation:shim 6s ease-in-out infinite}
+.repos .repo:nth-child(2)::before{animation-delay:1.2s}.repos .repo:nth-child(3)::before{animation-delay:2.4s}.repos .repo:nth-child(4)::before{animation-delay:3.6s}
+@keyframes shim{0%,60%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+/* scan box: slow glowing border */
+.x-scan::before{content:"";position:absolute;inset:-1px;border-radius:15px;padding:1px;background:conic-gradient(from var(--a,0deg),transparent 0 70%,rgba(224,83,60,.7) 80%,transparent 90%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+/* scan results stagger */
+.sc-file{animation-delay:calc(var(--i,0) * 60ms)}
+@media(prefers-reduced-motion:reduce){.repo::before,.x-scan::before{animation:none;display:none}.up-card,.cell{transition:none}}
+</style><style>
+.pw{border-radius:12px;overflow:hidden;background:#0B0B0E;border:1px solid rgba(255,255,255,.06);text-align:left;font-size:13px}
+.pw-bar{display:flex;align-items:center;gap:16px;padding:10px 14px;border-bottom:1px solid rgba(255,255,255,.06);background:#0E0E12}
+.pw-bar .dots{display:flex;gap:6px}.pw-bar .dots i{width:10px;height:10px;border-radius:50%;background:#26262B}
+.pw-tabs{display:flex;gap:4px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:3px}
+.pw-tabs button{border:0;background:transparent;color:#8F8B84;font:500 12.5px Inter,system-ui,sans-serif;padding:6px 12px;border-radius:6px;cursor:pointer;transition:background .25s,color .25s}
+.pw-tabs button b{display:inline-grid;place-items:center;width:16px;height:16px;border-radius:4px;background:rgba(255,255,255,.06);font-size:10px;margin-right:6px}
+.pw-tabs button.on{background:#1A1A1F;color:#F5F3EE}.pw-tabs button.on b{background:#E0533C;color:#fff}
+.pw-cmd{margin-left:auto;font:12px "JetBrains Mono",ui-monospace,monospace;color:#6E6A64;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pw-prog{height:2px;background:rgba(255,255,255,.04)}.pw-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#B8412C,#E0533C)}
+.pw-body{position:relative;height:430px}
+.pw-scene{position:absolute;inset:0;display:flex;opacity:0;transform:translateY(10px) scale(.99);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.pw-scene.on{opacity:1;transform:none;pointer-events:auto}
+.pw-side{width:230px;flex:none;border-right:1px solid rgba(255,255,255,.05);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.pw-h{font:11px "JetBrains Mono",monospace;color:#6E6A64;letter-spacing:.06em;margin:0 6px 8px}
+.pw-file{font:12px "JetBrains Mono",monospace;color:#8F8B84;padding:7px 8px;border-radius:7px;display:flex;justify-content:space-between;white-space:nowrap;overflow:hidden}
+.pw-file.on{background:rgba(224,83,60,.09);color:#F5F3EE}.pw-file em{font-style:normal;background:#E0533C;color:#fff;border-radius:4px;padding:0 6px;font-size:11px}
+.pw-stat{margin-top:auto;color:#6E6A64;font-size:12px;padding:0 6px}.pw-stat b{color:#C9C5BE}
+.pw-code{position:relative;flex:1;min-width:0;padding:14px 0;overflow:hidden}.pw-code.full{padding:14px 0}
+.pw-path{font:12px "JetBrains Mono",monospace;color:#6E6A64;padding:0 20px 10px;display:flex;align-items:center;gap:10px}
+.pw-chip{font:11px Inter,sans-serif;color:#A7D8A9;background:rgba(123,196,127,.1);border-radius:99px;padding:2px 9px}
+.pw-lines,.pw-diff{position:relative;font:12.5px/1.75 "JetBrains Mono",ui-monospace,monospace;color:#C9C5BE}
+.cl{display:flex;padding:0 20px;white-space:pre;transition:background .4s}.cl .ln{width:34px;flex:none;color:#4A4743;user-select:none}
+.pw-scene.on .cl.hit{animation:hit .5s 1.5s both}
+@keyframes hit{from{background:transparent;box-shadow:inset 2px 0 0 transparent}to{background:rgba(224,83,60,.12);box-shadow:inset 2px 0 0 #E0533C}}
+.scanline{position:absolute;left:0;right:0;top:0;height:34px;background:linear-gradient(180deg,transparent,rgba(224,83,60,.14),transparent);opacity:0}
+.pw-scene.on .scanline{animation:scan 1.6s cubic-bezier(.4,0,.2,1) .1s both}
+@keyframes scan{0%{top:-34px;opacity:1}85%{opacity:1}100%{top:calc(100% - 10px);opacity:0}}
+.pw-pop{position:absolute;right:22px;bottom:22px;width:min(360px,80%);padding:14px 16px;border-radius:12px;background:rgba(20,20,24,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(224,83,60,.35);box-shadow:0 20px 50px -20px rgba(0,0,0,.9);opacity:0;transform:translateY(8px)}
+.pw-scene.on .pw-pop{animation:pop .5s cubic-bezier(.2,.7,.2,1) 1.9s both}
+@keyframes pop{to{opacity:1;transform:none}}
+.pw-pop .tag{font:11px "JetBrains Mono",monospace;color:#F08A74;background:rgba(224,83,60,.15);padding:1px 7px;border-radius:5px;margin-right:8px}.pw-pop b{color:#F5F3EE}.pw-pop p{margin:8px 0 0;color:#9A968F;font-size:12.5px;line-height:1.5}
+.cl.del{background:rgba(224,83,60,.08);color:#F2B3A6}.cl.add{background:rgba(123,196,127,.08);color:#BFE3C1}
+.pw-scene.on .cl.del{animation:strike .5s .5s both}.pw-scene.on .cl.add{animation:rise .6s 1s both}
+@keyframes strike{from{opacity:.3}to{opacity:1}}@keyframes rise{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.pw-why{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:22px 20px 0}
+.pw-why div{border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px;color:#9A968F;font-size:13px;line-height:1.55}.pw-why b{display:block;color:#F5F3EE;margin-bottom:4px;font-size:13.5px}
+.pw-scene.on .pw-why div{animation:rise .6s both}.pw-scene.on .pw-why div:nth-child(1){animation-delay:1.5s}.pw-scene.on .pw-why div:nth-child(2){animation-delay:1.8s}
+.pw-verify{flex:1;padding:40px 44px;display:flex;flex-direction:column;gap:22px;justify-content:center}
+.vr{display:grid;grid-template-columns:70px minmax(0,1fr) 70px;align-items:center;gap:16px}
+.vl{font:12px "JetBrains Mono",monospace;color:#6E6A64}.vr b{font:600 20px "JetBrains Mono",monospace;text-align:right}
+.sqs{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;min-width:0}
+.sqs i{aspect-ratio:1;border-radius:5px;background:rgba(255,255,255,.05);transform:scale(.4);opacity:0}
+.pw-scene.on .sqs i{animation:sqin .35s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d) + .2s)}
+.vr + .vr .sqs i{animation-delay:calc(var(--d) + 1.3s)!important}
+.sqs i.f{background:#E0533C;box-shadow:0 0 14px rgba(224,83,60,.35)}.sqs i.p{background:#5FB36A;box-shadow:0 0 14px rgba(95,179,106,.25)}
+@keyframes sqin{to{transform:none;opacity:1}}
+.verdict{display:flex;align-items:center;gap:18px;padding:18px 20px;border-radius:12px;border:1px solid rgba(95,179,106,.25);background:rgba(95,179,106,.05);opacity:0}
+.pw-scene.on .verdict{animation:rise .6s 2.4s both}
+.vbadge{font:700 12px "JetBrains Mono",monospace;letter-spacing:.08em;color:#A7D8A9;border:1px solid rgba(95,179,106,.45);border-radius:7px;padding:6px 10px}
+.verdict .pv{font:600 22px "JetBrains Mono",monospace}.verdict p{margin:4px 0 0;color:#9A968F;font-size:13px}
+.frame .pw{pointer-events:auto}
+.frame:has(.pw)::after{display:none}.frame:has(.pw) .sheen{display:none}
+.frame-wrap:has(.pw)+.frame-cap,.frame:has(.pw)~.frame-cap{margin-top:22px}
+.frame-cap{margin-top:22px!important}
+@media(max-width:760px){.pw-side{display:none}.pw-cmd{display:none}.pw-body{height:470px}.pw-why{grid-template-columns:1fr}.pw-verify{padding:24px 18px}.vr{grid-template-columns:48px 1fr 50px;gap:10px}.sqs{gap:4px}.pw-pop{left:14px;right:14px;width:auto;bottom:14px}.cl{padding:0 12px}.pw-tabs button{padding:6px 9px}}
+@media(prefers-reduced-motion:reduce){.pw-scene,.pw-scene *{animation:none!important;transition:none!important}.pw-pop,.verdict,.sqs i{opacity:1;transform:none}}
 </style></head><body class="home"><header class="top"><div class="wrap"><a class="brand" href="index.html" aria-label="antei home"><svg class="logo" role="img" aria-label="antei" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 657 256" width="657" height="256"><path fill="#FFFFFF" fill-rule="evenodd" d="M120 46a82 82 0 1 0 0 164a82 82 0 1 0 0-164zm0 34a48 48 0 1 1 0 96a48 48 0 1 1 0-96z"/><rect x="183" y="50" width="34" height="156" fill="#FFFFFF"/><rect x="92" y="120" width="56" height="16" rx="8" fill="#E0533C"/><path fill="#FFFFFF" transform="translate(296 188) scale(1.0)" d="M32.958984375 1.6845703125Q25.1953125 1.6845703125 18.9697265625 -1.13525390625Q12.744140625 -3.955078125 9.1552734375 -9.4482421875Q5.56640625 -14.94140625 5.56640625 -22.998046875Q5.56640625 -29.9560546875 8.16650390625 -34.4970703125Q10.7666015625 -39.0380859375 15.19775390625 -41.748046875Q19.62890625 -44.4580078125 25.1953125 -45.849609375Q30.76171875 -47.2412109375 36.767578125 -47.8271484375Q43.8720703125 -48.6328125 48.33984375 -49.21875Q52.8076171875 -49.8046875 54.89501953125 -51.123046875Q56.982421875 -52.44140625 56.982421875 -55.224609375V-55.5908203125Q56.982421875 -59.619140625 55.37109375 -62.43896484375Q53.759765625 -65.2587890625 50.57373046875 -66.76025390625Q47.3876953125 -68.26171875 42.7001953125 -68.26171875Q37.939453125 -68.26171875 34.46044921875 -66.796875Q30.9814453125 -65.33203125 28.7841796875 -62.98828125Q26.5869140625 -60.64453125 25.5615234375 -57.9345703125L7.91015625 -61.5234375Q10.3271484375 -68.7744140625 15.380859375 -73.49853515625Q20.4345703125 -78.22265625 27.42919921875 -80.56640625Q34.423828125 -82.91015625 42.626953125 -82.91015625Q48.4130859375 -82.91015625 54.30908203125 -81.55517578125Q60.205078125 -80.2001953125 65.1123046875 -76.9775390625Q70.01953125 -73.7548828125 73.0224609375 -68.3349609375Q76.025390625 -62.9150390625 76.025390625 -54.7119140625V0.0H57.7880859375V-11.279296875H57.0556640625Q55.224609375 -7.8369140625 52.03857421875 -4.87060546875Q48.8525390625 -1.904296875 44.12841796875 -0.10986328125Q39.404296875 1.6845703125 32.958984375 1.6845703125ZM37.8662109375 -12.451171875Q43.798828125 -12.451171875 48.08349609375 -14.794921875Q52.3681640625 -17.138671875 54.74853515625 -20.98388671875Q57.12890625 -24.8291015625 57.12890625 -29.3701171875V-39.0380859375Q56.1767578125 -38.3056640625 53.94287109375 -37.646484375Q51.708984375 -36.9873046875 48.96240234375 -36.474609375Q46.2158203125 -35.9619140625 43.54248046875 -35.595703125Q40.869140625 -35.2294921875 39.0380859375 -35.009765625Q34.7900390625 -34.423828125 31.34765625 -33.10546875Q27.9052734375 -31.787109375 25.96435546875 -29.40673828125Q24.0234375 -27.0263671875 24.0234375 -23.2177734375Q24.0234375 -19.7021484375 25.81787109375 -17.32177734375Q27.6123046875 -14.94140625 30.72509765625 -13.6962890625Q33.837890625 -12.451171875 37.8662109375 -12.451171875Z M110.783203125 -47.9736328125V0.0H91.740234375V-81.884765625H109.7578125L110.05078125 -61.669921875H108.5126953125Q111.955078125 -72.2900390625 118.6201171875 -77.60009765625Q125.28515625 -82.91015625 135.3193359375 -82.91015625Q143.7421875 -82.91015625 150.041015625 -79.3212890625Q156.33984375 -75.732421875 159.81884765625 -68.84765625Q163.2978515625 -61.962890625 163.2978515625 -52.0751953125V0.0H144.2548828125V-49.1455078125Q144.2548828125 -57.3486328125 140.0068359375 -62.0361328125Q135.7587890625 -66.7236328125 128.2880859375 -66.7236328125Q123.234375 -66.7236328125 119.279296875 -64.5263671875Q115.32421875 -62.3291015625 113.0537109375 -58.11767578125Q110.783203125 -53.90625 110.783203125 -47.9736328125Z M216.87890625 -81.884765625V-66.943359375H170.3701171875V-81.884765625ZM182.015625 -101.3671875H201.05859375V-23.0712890625Q201.05859375 -18.603515625 202.962890625 -16.51611328125Q204.8671875 -14.4287109375 209.1884765625 -14.4287109375Q210.5068359375 -14.4287109375 212.66748046875 -14.75830078125Q214.828125 -15.087890625 216.146484375 -15.380859375L219.1494140625 -0.6591796875Q216.0 0.29296875 212.7041015625 0.69580078125Q209.408203125 1.0986328125 206.4052734375 1.0986328125Q194.61328125 1.0986328125 188.314453125 -4.7607421875Q182.015625 -10.6201171875 182.015625 -21.4599609375Z M263.6484375 1.6845703125Q251.2705078125 1.6845703125 242.37158203125 -3.515625Q233.47265625 -8.7158203125 228.67529296875 -18.1640625Q223.8779296875 -27.6123046875 223.8779296875 -40.4296875Q223.8779296875 -53.1005859375 228.60205078125 -62.6220703125Q233.326171875 -72.1435546875 242.00537109375 -77.52685546875Q250.6845703125 -82.91015625 262.4033203125 -82.91015625Q269.8740234375 -82.91015625 276.64892578125 -80.4931640625Q283.423828125 -78.076171875 288.66064453125 -73.0224609375Q293.8974609375 -67.96875 296.86376953125 -60.16845703125Q299.830078125 -52.3681640625 299.830078125 -41.6015625V-35.595703125H232.88671875V-48.5595703125H290.3818359375L281.4462890625 -44.7509765625Q281.4462890625 -51.6357421875 279.322265625 -56.87255859375Q277.1982421875 -62.109375 272.98681640625 -65.0390625Q268.775390625 -67.96875 262.4765625 -67.96875Q256.177734375 -67.96875 251.783203125 -65.00244140625Q247.388671875 -62.0361328125 245.08154296875 -57.09228515625Q242.7744140625 -52.1484375 242.7744140625 -46.0693359375V-37.1337890625Q242.7744140625 -29.3701171875 245.4111328125 -24.0234375Q248.0478515625 -18.6767578125 252.80859375 -15.966796875Q257.5693359375 -13.2568359375 263.8681640625 -13.2568359375Q268.04296875 -13.2568359375 271.44873046875 -14.46533203125Q274.8544921875 -15.673828125 277.3447265625 -18.05419921875Q279.8349609375 -20.4345703125 281.080078125 -23.876953125L298.5849609375 -20.2880859375Q296.607421875 -13.6962890625 291.8466796875 -8.75244140625Q287.0859375 -3.80859375 279.94482421875 -1.06201171875Q272.8037109375 1.6845703125 263.6484375 1.6845703125Z M311.6630859375 0.0V-81.884765625H330.7060546875V0.0ZM321.1845703125 -93.45703125Q316.6435546875 -93.45703125 313.38427734375 -96.533203125Q310.125 -99.609375 310.125 -103.857421875Q310.125 -108.251953125 313.38427734375 -111.29150390625Q316.6435546875 -114.3310546875 321.1845703125 -114.3310546875Q325.798828125 -114.3310546875 329.05810546875 -111.29150390625Q332.3173828125 -108.251953125 332.3173828125 -103.9306640625Q332.3173828125 -99.609375 329.05810546875 -96.533203125Q325.798828125 -93.45703125 321.1845703125 -93.45703125Z"/></svg>
 </a><nav class="menu"><a href="scan.html">Scan a repo</a><a href="index.html#how" class="on">Product</a><a href="demo.html">Demo</a><a href="app/index.html">Workspace</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a></nav>
 <div class="right"><a class="gh" href="https://github.com/nancy6547/antei"><svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a><a class="btn sm ghost" href="contact.html">Book a call</a><a class="btn sm" href="docs.html#install">Get started</a></div></div></header>
@@ -125,8 +210,34 @@ body.home{background:#08080A}
 <div class="x-sub fx d4">Free. Runs in your browser in seconds, nothing uploaded. Or <a href="demo.html">try the demo</a> · <a href="docs.html#install">install the CLI</a></div>
 <div class="field-key fx d5"><span><i class="kf"></i>failed run</span><span><i class="kp"></i>stable run</span><span class="kt">every square is a test run · scroll to stabilize</span></div>
 </div>
-<div class="frame-wrap fx d5" style="position:relative;z-index:2"><div class="frame"><img src="assets/workspace-calcom.png" alt="antei workspace on cal.com's Playwright suite: a hard-coded sleep flagged on line 58 of embed-code-generator.e2e.ts, with the source line highlighted" width="1440" height="860"><div class="sheen" aria-hidden="true"></div></div>
-<div class="frame-cap">The antei workspace on cal.com's real Playwright suite. <a href="app/index.html#/findings">Open it live</a></div></div>
+<div class="frame-wrap fx d5" style="position:relative;z-index:2"><div class="frame"><div class="pw" id="pw" aria-label="antei, replaying a real scan, fix and verify">
+<div class="pw-bar"><span class="dots"><i></i><i></i><i></i></span>
+<div class="pw-tabs" role="tablist"><button role="tab" data-s="0" class="on"><b>1</b> Scan</button><button role="tab" data-s="1"><b>2</b> Fix</button><button role="tab" data-s="2"><b>3</b> Verify</button></div>
+<span class="pw-cmd" id="pw-cmd">$ npx antei scan apps/web/playwright</span></div>
+<div class="pw-prog"><i id="pw-prog"></i></div>
+<div class="pw-body">
+<div class="pw-scene on" data-s="0">
+  <div class="pw-side"><div class="pw-h">calcom/cal.com</div><div class="pw-file on">embed-code-generator.e2e.ts <em>1</em></div><div class="pw-file">booking-pages.e2e.ts</div><div class="pw-file">availability.e2e.ts</div><div class="pw-file">event-types.e2e.ts</div><div class="pw-stat">A real finding, <b>line 58</b></div></div>
+  <div class="pw-code"><div class="pw-path">apps/web/playwright/embed-code-generator.e2e.ts</div><div class="pw-lines"><div class="cl " data-l="50"><span class="ln">50</span><span class="cd">        await goToReactCodeTab(page);</span></div><div class="cl " data-l="51"><span class="ln">51</span><span class="cd">        await expectToContainValidCode(page, {</span></div><div class="cl " data-l="52"><span class="ln">52</span><span class="cd">          language: &quot;react&quot;,</span></div><div class="cl " data-l="53"><span class="ln">53</span><span class="cd">          embedType: &quot;inline&quot;,</span></div><div class="cl " data-l="54"><span class="ln">54</span><span class="cd">          orgSlug: null,</span></div><div class="cl " data-l="55"><span class="ln">55</span><span class="cd">        });</span></div><div class="cl " data-l="56"><span class="ln">56</span><span class="cd">&nbsp;</span></div><div class="cl " data-l="57"><span class="ln">57</span><span class="cd">        // To prevent early timeouts</span></div><div class="cl hit" data-l="58"><span class="ln">58</span><span class="cd">        await page.waitForTimeout(1000);</span></div><div class="cl " data-l="59"><span class="ln">59</span><span class="cd">        await expectToContainValidPreviewIframe(page, {</span></div><div class="cl " data-l="60"><span class="ln">60</span><span class="cd">          embedType: &quot;inline&quot;,</span></div><div class="cl " data-l="61"><span class="ln">61</span><span class="cd">          calLink: `${pro.username}/multiple-duration`,</span></div><div class="cl " data-l="62"><span class="ln">62</span><span class="cd">        });</span></div><div class="scanline"></div></div>
+  <div class="pw-pop"><span class="tag">high</span><b>Hard-coded sleep</b><p>waitForTimeout(1000) waits a fixed time: too short on a slow CI runner, wasted time everywhere else. Wait for the thing you need instead.</p></div></div>
+</div>
+<div class="pw-scene" data-s="1">
+  <div class="pw-code full"><div class="pw-path">tests/orders.spec.ts <span class="pw-chip">antei fix · safe automatic fix</span></div>
+  <div class="pw-diff"><div class="cl"><span class="ln">4</span><span class="cd">  await page.goto("/orders");</span></div>
+  <div class="cl del"><span class="ln">5</span><span class="cd">- expect(await page.locator("#status").textContent()).toBe("Loaded");</span></div>
+  <div class="cl add"><span class="ln">5</span><span class="cd">+ await expect(page.locator("#status")).toHaveText("Loaded");</span></div>
+  <div class="cl"><span class="ln">6</span><span class="cd">  await page.getByRole("button", { name: "Pay" }).click();</span></div></div>
+  <div class="pw-why"><div><b>Why it flaked</b>It read the status once, while the page still said "Loading...".</div><div><b>What changed</b>One line. The check now keeps retrying until the text arrives. No sleeps, no retries, no deleted assertions.</div></div></div>
+</div>
+<div class="pw-scene" data-s="2">
+  <div class="pw-verify">
+    <div class="vr"><span class="vl">before</span><div class="sqs"><i class="f" style="--d:0ms"></i><i class="f" style="--d:70ms"></i><i class="p" style="--d:140ms"></i><i class="f" style="--d:210ms"></i><i class="f" style="--d:280ms"></i><i class="p" style="--d:350ms"></i><i class="f" style="--d:420ms"></i><i class="p" style="--d:490ms"></i><i class="f" style="--d:560ms"></i><i class="p" style="--d:630ms"></i><i class="f" style="--d:700ms"></i><i class="p" style="--d:770ms"></i></div><b>5/12</b></div>
+    <div class="vr"><span class="vl">after</span><div class="sqs"><i class="p" style="--d:0ms"></i><i class="p" style="--d:70ms"></i><i class="p" style="--d:140ms"></i><i class="p" style="--d:210ms"></i><i class="p" style="--d:280ms"></i><i class="p" style="--d:350ms"></i><i class="p" style="--d:420ms"></i><i class="p" style="--d:490ms"></i><i class="p" style="--d:560ms"></i><i class="p" style="--d:630ms"></i><i class="p" style="--d:700ms"></i><i class="p" style="--d:770ms"></i></div><b>12/12</b></div>
+    <div class="verdict"><span class="vbadge">SUPPORTED</span><div><b class="pv">p = 0.002</b><p>The fix worked. Failure rate is now likely below 22%, not zero. Same machine, 1 worker, retries off.</p></div></div>
+  </div>
+</div>
+</div></div><div class="sheen" aria-hidden="true"></div></div>
+<div class="frame-cap">Scan: a real finding on line 58 of cal.com&#39;s Playwright suite. Fix and verify: antei&#39;s recorded demo run (Chromium, retries off). <a href="app/index.html#/findings">Open the workspace</a> · <a href="demo.html">Walk through the demo</a></div></div>
 </section>
 
 <section class="strip"><div class="wrap">
@@ -138,6 +249,16 @@ body.home{background:#08080A}
 <a class="repo" href="https://github.com/tldraw/tldraw/issues/11972">tldraw <i>reported</i></a>
 </div></div></section>
 
+<section class="x-sec up" id="upstream" style="padding-top:70px"><div class="wrap">
+<div class="x-head fx"><div class="x-eye">BUILT ON REAL UPSTREAM WORK</div><h2 class="x-h2">We fix browser tooling<br><span style="color:#8F8B84">at the source.</span></h2><p class="x-p">antei's network faking and browser guard use the same Chrome DevTools Protocol code paths we've fixed in Puppeteer and Chrome DevTools MCP. It started as Zeitaku, a tool for finding needless Playwright sleeps.</p></div>
+<div class="up-grid">
+<a class="up-card fx d1" href="https://github.com/puppeteer/puppeteer/pulls?q=is%3Apr+author%3Anancy6547+is%3Amerged"><div class="up-top"><span class="up-org">puppeteer/puppeteer</span><span class="up-tag m">6 merged</span></div><b class="up-n" data-count="6">6</b><p>Request interception fixes: <code>respond()</code> and <code>abort()</code> over CDP and WebDriver BiDi, plus timezone and geolocation emulation.</p><span class="up-list">#15595 · #15653 · #15697 · #15728 · #15587 · #15590</span></a>
+<a class="up-card fx d2" href="https://github.com/ChromeDevTools/chrome-devtools-mcp/pulls?q=is%3Apr+author%3Anancy6547+is%3Amerged"><div class="up-top"><span class="up-org">ChromeDevTools/chrome-devtools-mcp</span><span class="up-tag m">4 merged</span></div><b class="up-n" data-count="4">4</b><p>Google's browser tools for AI agents: console values formatted from CDP, unhandled rejection reasons, redirect chains.</p><span class="up-list">#3199 · #3148 · #3198 · #3144</span></a>
+<a class="up-card fx d3" href="https://github.com/microsoft/playwright/issues/43459"><div class="up-top"><span class="up-org">microsoft/playwright</span><span class="up-tag">reported · fixed</span></div><b class="up-n">#43459</b><p>Found a codegen bug where generated tests threw on multiline aria snapshots. The Playwright team fixed it in #43472.</p><span class="up-list">fixed upstream by the Playwright team</span></a>
+<a class="up-card fx d4" href="https://github.com/documenso/documenso/issues/3445"><div class="up-top"><span class="up-org">documenso/documenso</span><span class="up-tag">reported</span></div><b class="up-n" data-count="26">26</b><p>Needless <code>waitForTimeout</code> sleeps in Documenso's E2E suite, found with Zeitaku, antei's first version.</p><span class="up-list">issue #3445 · open</span></a>
+</div>
+<p class="note2 fx">23 merged pull requests across Puppeteer, Chrome DevTools MCP, Jaeger, Canonical, Hugging Face and more. <a href="https://github.com/pulls?q=is%3Apr+author%3Anancy6547+is%3Amerged">See them all on GitHub</a></p>
+</div></section>
 <section class="x-sec" id="how"><div class="wrap">
 <div class="x-head fx"><div class="x-eye">HOW IT WORKS</div><h2 class="x-h2">Find it. Break it.<br>Prove the fix.</h2><p class="x-p">A code scan is a lead. antei turns it into evidence from real runs, under the same conditions before and after.</p></div>
 <div class="bento">
@@ -238,4 +359,34 @@ body.home{background:#08080A}
 <div><h4>Developers</h4><a href="docs.html">Docs</a><a href="docs.html#commands">Commands</a><a href="docs.html#ci">GitHub Actions</a><a href="https://www.npmjs.com/package/@nancys6549/antei">npm</a></div>
 <div><h4>Company</h4><a href="contact.html">Contact</a><a href="contact.html#book">Book a call</a><a href="mailto:officialanteiai@gmail.com">officialanteiai@gmail.com</a><a href="https://github.com/nancy6547/antei">GitHub</a></div>
 </div><div class="base"><span>安定 · antei means “stability”</span><span>MIT licensed · © 2027 antei</span></div></div></footer>
-<script src="site.js?v=20270101e" defer></script></body></html>
+<script src="site.js?v=20270101e" defer></script><script>
+(() => {
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // cursor spotlight
+  document.addEventListener("pointermove", (e) => { const c = e.target.closest && e.target.closest(".cell,.up-card"); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty("--mx", (e.clientX - r.left) + "px"); c.style.setProperty("--my", (e.clientY - r.top) + "px"); }, { passive: true });
+  // count-up numbers when they scroll into view
+  const nums = [...document.querySelectorAll(".stats2 .st b, .up-n[data-count]")];
+  const run = (el) => { const raw = el.textContent.trim(); const m = raw.match(/^(\d+)(.*)$/); if (!m || reduce) return; const to = +m[1], rest = m[2]; const t0 = performance.now(), d = 1100; const f = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e) + rest; if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: .6 });
+  nums.forEach((n) => io.observe(n));
+  // hero scan box: cycle example repos in the placeholder
+  const inp = document.querySelector(".x-scan input[name=repo]");
+  if (inp && !reduce) { const ex = ["calcom/cal.com", "documenso/documenso", "tldraw/tldraw", "your-org/your-repo"]; let i = 0, j = 0, del = false;
+    const tick = () => { if (document.activeElement === inp || inp.value) { inp.placeholder = "owner/repo"; return setTimeout(tick, 800); } const w = ex[i]; j += del ? -1 : 1; inp.placeholder = w.slice(0, j) || " "; let wait = del ? 35 : 75; if (!del && j === w.length) { del = true; wait = 1700; } else if (del && j === 0) { del = false; i = (i + 1) % ex.length; wait = 350; } setTimeout(tick, wait); };
+    setTimeout(tick, 1400); }
+})();
+</script><script>
+(() => {
+  const pw = document.getElementById("pw"); if (!pw) return;
+  const scenes = [...pw.querySelectorAll(".pw-scene")], tabs = [...pw.querySelectorAll(".pw-tabs button")], prog = document.getElementById("pw-prog"), cmd = document.getElementById("pw-cmd");
+  const CMDS = ["$ npx antei scan apps/web/playwright", "$ npx antei fix tests/orders.spec.ts", "$ npx antei compare tests/orders.spec.ts --repeat 12"];
+  const DUR = [6500, 6000, 7000]; let i = 0, t0 = 0, timer = null, hover = false, seen = false;
+  const show = (k) => { i = k; scenes.forEach((s, n) => { s.classList.toggle("on", n === k); if (n === k) { s.querySelectorAll("*").forEach((el) => { el.style.animation = "none"; el.offsetHeight; el.style.animation = ""; }); } }); tabs.forEach((b, n) => b.classList.toggle("on", n === k)); cmd.textContent = CMDS[k]; t0 = performance.now(); };
+  const loop = (t) => { if (!hover && seen) { const k = Math.min(1, (t - t0) / DUR[i]); prog.style.width = (k * 100) + "%"; if (k >= 1) show((i + 1) % scenes.length); } else { t0 += 16; } requestAnimationFrame(loop); };
+  tabs.forEach((b, n) => b.addEventListener("click", () => show(n)));
+  pw.addEventListener("mouseenter", () => hover = true); pw.addEventListener("mouseleave", () => hover = false);
+  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && !seen) { seen = true; show(0); } }), { threshold: .35 }).observe(pw);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { show(0); return; }
+  requestAnimationFrame(loop);
+})();
+</script><!--PW_MARK--></body></html>

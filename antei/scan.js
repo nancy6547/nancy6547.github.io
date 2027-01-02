@@ -108,7 +108,7 @@
       ${d.truncated ? `<p class="sc-note">Big repo: antei read the first ${Math.min(d.totalCands, MAX_FILES)} of ${d.totalCands} test files${d.totalCands > MAX_FILES ? "" : " GitHub listed"}, Playwright folders first. Run <code>npx @nancys6549/antei scan</code> locally for all of them.</p>` : ""}
     </div>
     ${d.results.slice(0, 40).map((r, idx) => `
-    <details class="sc-card sc-file" ${idx < 2 ? "open" : ""}>
+    <details class="sc-card sc-file" style="--i:${Math.min(idx, 12)}" ${idx < 2 ? "open" : ""}>
       <summary><span class="risk ${r.risk >= 40 ? "hi" : r.risk >= 15 ? "md" : "lo"}">${r.risk}</span><span class="pth">${esc(r.path)}</span><span class="cnt">${r.findings.length} finding${r.findings.length === 1 ? "" : "s"}</span></summary>
       ${r.findings.slice(0, 8).map((f) => { const sg = (() => { try { return a.suggestionFor(f, r.text); } catch { return null; } })(); const src = r.text.split("\n")[f.line - 1] || "";
         return `<div class="sc-f"><div class="hd"><i class="sev ${sevOf(f.rule)}"></i><b>${esc(titleOf(f.rule))}</b><a href="${blob(r.path, f.line)}" target="_blank" rel="noopener">line ${f.line} ↗</a></div>
